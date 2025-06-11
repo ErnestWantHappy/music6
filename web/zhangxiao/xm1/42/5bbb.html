@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>视频编码实验</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f9;
+        }
+        header {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+        }
+        .container {
+            padding: 20px;
+        }
+        .section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .section h2 {
+            color: #4CAF50;
+        }
+        .interactive {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .interactive form {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 400px;
+        }
+        .interactive input, .interactive button {
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .interactive button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        .interactive button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>视频编码实验</h1>
+    </header>
+    <div class="container">
+        <section class="section">
+            <h2>上传视频</h2>
+            <form id="videoUploadForm">
+                <input type="file" id="videoUpload" accept="video/*" required>
+                <button type="submit">上传视频</button>
+            </form>
+            <video id="videoPlayer" controls></video>
+            <div id="videoInfo"></div>
+        </section>
+        <section class="section">
+            <h2>视频编码参数</h2>
+            <form id="encodeParamsForm">
+                <label for="resolution">分辨率：</label>
+                <input type="text" id="resolution" name="resolution" value="640x480">
+                <label for="bitrate">码率：</label>
+                <input type="number" id="bitrate" name="bitrate" value="2000000">
+                <label for="framerate">帧率：</label>
+                <input type="number" id="framerate" name="framerate" value="30">
+                <button type="submit">开始编码</button>
+            </form>
+            <video id="encodedVideoPlayer" controls></video>
+            <a id="downloadLink" href="" download="encoded_video.mp4">下载编码后的视频</a>
+        </section>
+    </div>
+    <script>
+        // 上传视频并显示
+        document.getElementById('videoUploadForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const fileInput = document.getElementById('videoUpload');
+            const file = fileInput.files[0];
+            const videoPlayer = document.getElementById('videoPlayer');
+            videoPlayer.src = URL.createObjectURL(file);
+
+            // 显示视频基本信息
+            const videoInfoDiv = document.getElementById('videoInfo');
+            videoInfoDiv.innerHTML = `
+                <p>文件名: ${file.name}</p>
+                <p>文件大小: ${(file.size / 1024 / 1024).toFixed(2)} MB</p>
+            `;
+
+            // 获取视频的分辨率、码率和帧率
+            videoPlayer.addEventListener('loadedmetadata', () => {
+                const width = videoPlayer.videoWidth;
+                const height = videoPlayer.videoHeight;
+                const duration = videoPlayer.duration;
+                const bitrate = (file.size / duration * 8) / 1000 / 1000; // 码率（Mbps）
+
+                videoInfoDiv.innerHTML += `
+                    <p>分辨率: ${width}x${height}</p>
+                    <p>码率: ${bitrate.toFixed(2)} Mbps</p>
+                    <p>帧率: ${videoPlayer.videoPlaybackQuality ? videoPlayer.videoPlaybackQuality.frameRate : '未知'} fps</p>
+                `;
+            });
+        });
+
+        // 视频编码
+        document.getElementById('encodeParamsForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const videoPlayer = document.getElementById('videoPlayer');
+            const encodedVideoPlayer = document.getElementById('encodedVideoPlayer');
+            const downloadLink = document.getElementById('downloadLink');
+
+            const resolution = document.getElementById('resolution').value.split('x');
+            const width = parseInt(resolution[0]);
+            const height = parseInt(resolution[1]);
+            const bitrate = parseInt(document.getElementById('bitrate').value);
+            const framerate = parseInt(document.getElementById('framerate').value);
+
+            // 检查浏览器是否支持 WebCodecs API
+            if (!('VideoEncoder' in window)) {
+                alert('您的浏览器不支持 WebCodecs API。请使用支持该API的浏览器（如最新版的 Chrome 或 Edge）。');
+                return;
+            }
+
+            // 初始化视频编码器
+            const encoder = new VideoEncoder({
+                output: handleEncodedOutput,
+                error: console.error,
+                config: {
+                    codec: 'avc1.42E01E',
+                    width: width,
+                    height: height,
+                    bitrate: bitrate,
+                    framerate: framerate,
+                }
+            });
+
+            // 读取视频帧并编码
+            const video = document.getElementById('videoPlayer');
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+
+            const chunks = [];
+            let frameCount = 0;
+
+            function handleEncodedOutput(output) {
+                chunks.push(output);
+                if (frameCount >= video.duration * framerate) {
+                    encoder.flush();
+                    downloadLink.href = URL.createObjectURL(new Blob(chunks, { type: 'video/mp4' }));
+                    downloadLink.download = 'encoded_video.mp4';
+                }
+            }
+
+            function encodeFrame() {
+                ctx.drawImage(video, 0, 0, width, height);
+                const frame = ctx.getImageData(0, 0, width, height);
+                encoder.encode(frame);
+                frameCount++;
+                if (video.currentTime < video.duration) {
+                    requestAnimationFrame(encodeFrame);
+                }
+            }
+
+            video.addEventListener('loadedmetadata', () => {
+                video.play().then(() => {
+                    requestAnimationFrame(encodeFrame);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

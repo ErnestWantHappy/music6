@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>人机编码</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 0;
+            text-align: center;
+            width: 100%;
+        }
+
+        main {
+            width: 100%;
+            max-width: 800px;
+            padding: 20px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        section {
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            padding: 10px;
+            width: 200px;
+            margin-right: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        #binary-output {
+            font-family: monospace;
+            background-color: #e0e0e0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        #qrcode {
+            margin-top: 10px;
+            display: flex;
+            justify-content: center; /* 水平居中 */
+            align-items: center; /* 垂直居中 */
+        }
+
+        #image-container img {
+            max-width: 100%;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>人机编码</h1>
+    </header>
+    <main>
+        <!-- 个人信息展示 -->
+        <section id="personal-info">
+            <h2>个人信息</h2>
+            <p>姓名：皮皮</p>
+            <p>班级：402</p>
+            <p>学号：23</p>
+            <p>运动会报名序号：42223</p>
+            <p>住址：大目湾熙华府5-11-02</p>
+        </section>
+
+        <!-- 图片展示 -->
+        <section id="image-container">
+            <h2>图片01</h2>
+            <img src="1.png" alt="示例图片" id="image">
+        </section>
+
+        <!-- 手动输入编码 -->
+        <section id="code-input">
+            <h2>选择上述信息的一个编码</h2>
+            <input type="text" id="custom-code" placeholder="请输入上述信息中的其中编码">
+            <p>想输入图片请输01</p>
+        </section>
+
+        <!-- 二进制码展示 -->
+        <section id="binary-code">
+            <h2>二进制码</h2>
+            <p id="binary-output"></p>
+        </section>
+
+        <!-- 二维码展示 -->
+        <section id="qr-code">
+            <h2>二维码</h2>
+            <div id="qrcode"></div>
+            <button onclick="generateQR()">生成二维码</button>
+        </section>
+    </main>
+    <script>
+        // 获取输入框和二进制码显示区域
+        const customCodeInput = document.getElementById('custom-code');
+        const binaryOutput = document.getElementById('binary-output');
+        const qrcodeDiv = document.getElementById('qrcode');
+
+        // 监听输入框内容变化
+        customCodeInput.addEventListener('input', function () {
+            generateBinary(); // 根据输入内容生成二进制码
+        });
+
+        // 生成输入内容的二进制码
+        function generateBinary() {
+            const code = customCodeInput.value;
+            let binaryCode = '';
+            for (let i = 0; i < code.length; i++) {
+                binaryCode += code.charCodeAt(i).toString(2) + ' ';
+            }
+            binaryOutput.textContent = binaryCode.trim();
+        }
+
+        // 生成二维码或显示图片
+        function generateQR() {
+            qrcodeDiv.innerHTML = ''; // 清空二维码区域
+
+            if (customCodeInput.value === '01') {
+                // 如果输入为 "01"，显示根目录下的 1.png 图片
+                const img = document.createElement('img');
+                img.src = '2.png'; // 图片路径
+                img.alt = '2.png';
+                qrcodeDiv.appendChild(img);
+            } else {
+                // 其他输入内容，正常生成二维码
+                new QRCode(qrcodeDiv, {
+                    text: customCodeInput.value,
+                    width: 128,
+                    height: 128
+                });
+            }
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+</body>
+</html>

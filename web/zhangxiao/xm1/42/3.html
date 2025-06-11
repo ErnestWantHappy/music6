@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>字符与编码转换</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 50px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        input[type="text"] {
+            padding: 10px;
+            font-size: 16px;
+            width: 80%;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        #result {
+            margin-top: 20px;
+            font-size: 18px;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>字符与编码转换</h1>
+        <input type="text" id="charInput" placeholder="请输入一个字符">
+        <button onclick="convertToAscii()">字符转ASCII码</button>
+        <button onclick="convertToGB2312()">中文转GB2312编码</button>
+        <input type="text" id="asciiInput" placeholder="请输入ASCII码">
+        <button onclick="convertToChar()">ASCII码转字符</button>
+        <input type="text" id="gb2312Input" placeholder="请输入GB2312编码（十六进制）">
+        <button onclick="convertGB2312ToChar()">GB2312编码转字符</button>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        // 字符转ASCII码
+        function convertToAscii() {
+            var char = document.getElementById('charInput').value;
+            if (char.length !== 1) {
+                document.getElementById('result').innerText = '请输入单个字符！';
+            } else {
+                var asciiCode = char.charCodeAt(0);
+                document.getElementById('result').innerText = 'ASCII码: ' + asciiCode;
+            }
+        }
+
+        // ASCII码转字符
+        function convertToChar() {
+            var ascii = document.getElementById('asciiInput').value;
+            if (isNaN(ascii) || ascii < 0 || ascii > 127) {
+                document.getElementById('result').innerText = '请输入有效的ASCII码（0-127）';
+            } else {
+                var char = String.fromCharCode(ascii);
+                document.getElementById('result').innerText = '字符: ' + char;
+            }
+        }
+
+        // 字符转GB2312编码
+        function convertToGB2312() {
+            var char = document.getElementById('charInput').value;
+            if (char.length === 0) {
+                document.getElementById('result').innerText = '请输入字符！';
+                return;
+            }
+
+            var gb2312Codes = [];
+            for (var i = 0; i < char.length; i++) {
+                var code = escape(char[i]);
+                if (code.startsWith("%u")) {
+                    // 如果是中文字符，会以 %u 开头，表示 Unicode 编码
+                    // GB2312 编码范围是 0x2000 到 0x7EFE，这里需要转换为对应的 GB2312 编码
+                    var unicode = parseInt(code.substring(2), 16);
+                    var gb2312 = unicode - 0x2000; // 简单的转换，实际可能需要更复杂的映射
+                    gb2312Codes.push(gb2312.toString(16).toUpperCase());
+                } else {
+                    // 如果是 ASCII 字符，直接返回其 ASCII 码
+                    gb2312Codes.push(code.charCodeAt(0).toString(16).toUpperCase());
+                }
+            }
+
+            document.getElementById('result').innerText = 'GB2312编码: ' + gb2312Codes.join(' ');
+        }
+
+        // GB2312编码转字符
+        function convertGB2312ToChar() {
+            var gb2312Input = document.getElementById('gb2312Input').value;
+            var gb2312Codes = gb2312Input.split(' ');
+
+            var result = '';
+            for (var i = 0; i < gb2312Codes.length; i++) {
+                var code = gb2312Codes[i];
+                if (code.length === 0) continue;
+
+                // 将十六进制编码转换为十进制
+                var decimalCode = parseInt(code, 16);
+                if (isNaN(decimalCode)) {
+                    document.getElementById('result').innerText = '请输入有效的GB2312编码（十六进制）';
+                    return;
+                }
+
+                // 将GB2312编码转换为字符
+                // 注意：这里假设输入的是有效的GB2312编码，实际应用中可能需要更复杂的映射表
+                var char = String.fromCharCode(decimalCode + 0x2000); // 简单的逆向映射
+                result += char;
+            }
+
+            document.getElementById('result').innerText = '字符: ' + result;
+        }
+    </script>
+</body>
+</html>

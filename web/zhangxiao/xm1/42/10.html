@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>运动会多场景记录系统</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .tab-container {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            background-color: #f1f1f1;
+            border: none;
+            outline: none;
+            transition: 0.3s;
+            font-size: 16px;
+            border-radius: 5px 5px 0 0;
+            margin-right: 5px;
+        }
+        .tab:hover {
+            background-color: #ddd;
+        }
+        .tab.active {
+            background-color: #3498db;
+            color: white;
+        }
+        .tab-content {
+            display: none;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-top: none;
+            border-radius: 0 0 5px 5px;
+            background-color: white;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            resize: vertical;
+            min-height: 100px;
+        }
+        input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .preview-container {
+            margin-top: 20px;
+        }
+        .preview-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        #videoPreview, #imagePreview {
+            max-width: 100%;
+            max-height: 300px;
+            display: block;
+            margin-top: 10px;
+        }
+        .records-container {
+            margin-top: 30px;
+        }
+        .record-item {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            background-color: white;
+        }
+        .record-type {
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 5px;
+        }
+        .record-content {
+            margin-top: 10px;
+        }
+        .record-video, .record-image {
+            max-width: 100%;
+            margin-top: 10px;
+        }
+        .record-date {
+            font-size: 12px;
+            color: #7f8c8d;
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>运动会多场景记录系统</h1>
+        
+        <div class="tab-container">
+            <button class="tab active" onclick="openTab(event, 'running')">跑步姿势分析</button>
+            <button class="tab" onclick="openTab(event, 'score')">成绩记录</button>
+            <button class="tab" onclick="openTab(event, 'moment')">美好瞬间</button>
+        </div>
+        
+        <!-- 跑步姿势分析 -->
+        <div id="running" class="tab-content active">
+            <h2>跑步姿势视频分析</h2>
+            <p>请上传跑步视频，我们将分析您的跑步姿势并提供改进建议</p>
+            
+            <div class="form-group">
+                <label for="runningVideo">上传跑步视频：</label>
+                <input type="file" id="runningVideo" accept="video/*">
+            </div>
+            
+            <div class="form-group">
+                <label for="runnerName">运动员姓名：</label>
+                <input type="text" id="runnerName" placeholder="请输入运动员姓名">
+            </div>
+            
+            <div class="form-group">
+                <label for="runningNotes">备注：</label>
+                <textarea id="runningNotes" placeholder="可以记录跑步距离、环境条件等信息"></textarea>
+            </div>
+            
+            <button onclick="uploadRunningVideo()">提交分析</button>
+            
+            <div class="preview-container" id="runningPreview" style="display:none;">
+                <div class="preview-title">视频预览：</div>
+                <video id="videoPreview" controls></video>
+            </div>
+        </div>
+        
+        <!-- 成绩记录 -->
+        <div id="score" class="tab-content">
+            <h2>手写成绩记录</h2>
+            <p>请详细记录比赛成绩和相关数据</p>
+            
+            <div class="form-group">
+                <label for="eventName">比赛项目：</label>
+                <input type="text" id="eventName" placeholder="例如：男子100米决赛">
+            </div>
+            
+            <div class="form-group">
+                <label for="athleteName">运动员姓名：</label>
+                <input type="text" id="athleteName" placeholder="请输入运动员姓名">
+            </div>
+            
+            <div class="form-group">
+                <label for="scoreResult">比赛成绩：</label>
+                <input type="text" id="scoreResult" placeholder="例如：12.58秒">
+            </div>
+            
+            <div class="form-group">
+                <label for="scoreDetails">详细记录：</label>
+                <textarea id="scoreDetails" placeholder="记录比赛过程中的重要时刻、风速、场地条件等信息"></textarea>
+            </div>
+            
+            <button onclick="recordScore()">记录成绩</button>
+        </div>
+        
+        <!-- 美好瞬间 -->
+        <div id="moment" class="tab-content">
+            <h2>分享美好瞬间</h2>
+            <p>上传运动会中的精彩照片，与大家分享</p>
+            
+            <div class="form-group">
+                <label for="momentImage">上传照片：</label>
+                <input type="file" id="momentImage" accept="image/*">
+            </div>
+            
+            <div class="form-group">
+                <label for="momentTitle">照片标题：</label>
+                <input type="text" id="momentTitle" placeholder="为照片添加一个描述性标题">
+            </div>
+            
+            <div class="form-group">
+                <label for="momentDescription">照片描述：</label>
+                <textarea id="momentDescription" placeholder="分享照片背后的故事"></textarea>
+            </div>
+            
+            <button onclick="shareMoment()">分享瞬间</button>
+            
+            <div class="preview-container" id="imagePreviewContainer" style="display:none;">
+                <div class="preview-title">照片预览：</div>
+                <img id="imagePreview">
+            </div>
+        </div>
+        
+        <!-- 记录列表 -->
+        <div class="records-container">
+            <h2>所有记录</h2>
+            <div id="recordsList"></div>
+        </div>
+    </div>
+
+    <script>
+        // 存储所有记录
+        let allRecords = [];
+        
+        // 切换标签页
+        function openTab(evt, tabName) {
+            const tabContents = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < tabContents.length; i++) {
+                tabContents[i].classList.remove("active");
+            }
+            
+            const tabs = document.getElementsByClassName("tab");
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+            }
+            
+            document.getElementById(tabName).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+        
+        // 上传跑步视频
+        function uploadRunningVideo() {
+            const videoFile = document.getElementById("runningVideo").files[0];
+            const runnerName = document.getElementById("runnerName").value;
+            const notes = document.getElementById("runningNotes").value;
+            
+            if (!videoFile) {
+                alert("请先选择要上传的视频文件");
+                return;
+            }
+            
+            if (!runnerName) {
+                alert("请输入运动员姓名");
+                return;
+            }
+            
+            // 显示预览
+            const videoPreview = document.getElementById("videoPreview");
+            const videoURL = URL.createObjectURL(videoFile);
+            videoPreview.src = videoURL;
+            document.getElementById("runningPreview").style.display = "block";
+            
+            // 创建记录
+            const record = {
+                type: "running",
+                date: new Date().toLocaleString(),
+                runnerName: runnerName,
+                videoURL: videoURL,
+                notes: notes
+            };
+            
+            allRecords.unshift(record); // 添加到记录列表开头
+            updateRecordsList();
+            
+            alert("跑步视频已上传，将进行姿势分析");
+            
+            // 这里可以添加实际的姿势分析代码
+            // 例如调用分析API或进行本地处理
+        }
+        
+        // 记录成绩
+        function recordScore() {
+            const eventName = document.getElementById("eventName").value;
+            const athleteName = document.getElementById("athleteName").value;
+            const scoreResult = document.getElementById("scoreResult").value;
+            const details = document.getElementById("scoreDetails").value;
+            
+            if (!eventName || !athleteName || !scoreResult) {
+                alert("请填写完整的比赛信息");
+                return;
+            }
+            
+            const record = {
+                type: "score",
+                date: new Date().toLocaleString(),
+                eventName: eventName,
+                athleteName: athleteName,
+                score: scoreResult,
+                details: details
+            };
+            
+            allRecords.unshift(record);
+            updateRecordsList();
+            
+            alert("成绩已记录");
+        }
+        
+        // 分享美好瞬间
+        function shareMoment() {
+            const imageFile = document.getElementById("momentImage").files[0];
+            const title = document.getElementById("momentTitle").value;
+            const description = document.getElementById("momentDescription").value;
+            
+            if (!imageFile) {
+                alert("请选择要分享的照片");
+                return;
+            }
+            
+            if (!title) {
+                alert("请为照片添加标题");
+                return;
+            }
+            
+            // 显示预览
+            const imagePreview = document.getElementById("imagePreview");
+            const imageURL = URL.createObjectURL(imageFile);
+            imagePreview.src = imageURL;
+            document.getElementById("imagePreviewContainer").style.display = "block";
+            
+            const record = {
+                type: "moment",
+                date: new Date().toLocaleString(),
+                title: title,
+                description: description,
+                imageURL: imageURL
+            };
+            
+            allRecords.unshift(record);
+            updateRecordsList();
+            
+            alert("美好瞬间已分享");
+        }
+        
+        // 更新记录列表
+        function updateRecordsList() {
+            const recordsList = document.getElementById("recordsList");
+            recordsList.innerHTML = "";
+            
+            if (allRecords.length === 0) {
+                recordsList.innerHTML = "<p>暂无记录</p>";
+                return;
+            }
+            
+            allRecords.forEach(record => {
+                const recordItem = document.createElement("div");
+                recordItem.className = "record-item";
+                
+                let content = "";
+                
+                if (record.type === "running") {
+                    content = `
+                        <div class="record-type">跑步姿势分析</div>
+                        <div>运动员：${record.runnerName}</div>
+                        <div class="record-content">
+                            ${record.notes || "无备注信息"}
+                        </div>
+                        <video class="record-video" controls src="${record.videoURL}" width="300"></video>
+                        <div class="record-date">${record.date}</div>
+                    `;
+                } else if (record.type === "score") {
+                    content = `
+                        <div class="record-type">成绩记录</div>
+                        <div>项目：${record.eventName}</div>
+                        <div>运动员：${record.athleteName}</div>
+                        <div>成绩：${record.score}</div>
+                        <div class="record-content">
+                            ${record.details || "无详细记录"}
+                        </div>
+                        <div class="record-date">${record.date}</div>
+                    `;
+                } else if (record.type === "moment") {
+                    content = `
+                        <div class="record-type">美好瞬间</div>
+                        <div>${record.title}</div>
+                        <div class="record-content">
+                            ${record.description || "无描述"}
+                        </div>
+                        <img class="record-image" src="${record.imageURL}" width="300">
+                        <div class="record-date">${record.date}</div>
+                    `;
+                }
+                
+                recordItem.innerHTML = content;
+                recordsList.appendChild(recordItem);
+            });
+        }
+        
+        // 初始化页面
+        document.addEventListener("DOMContentLoaded", function() {
+            updateRecordsList();
+        });
+    </script>
+</body>
+</html>

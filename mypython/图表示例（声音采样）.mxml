@@ -1,0 +1,28 @@
+<!--mPythonType:0-->
+<xml xmlns="https://developers.google.com/blockly/xml">
+  <block type="mpython_main" id="|OTVd.$;Vb*`N9WGG(ko" x="152" y="138">
+    <next>
+      <block type="mpython_init_chart" id="ccRx*8U(|bI3HA(S(xKH">
+        <mutation xmlns="http://www.w3.org/1999/xhtml" items="1"></mutation>
+        <value name="ADD0">
+          <block type="text" id="JY?D;)a}8QxdBd?kzB0W">
+            <field name="TEXT">Light</field>
+          </block>
+        </value>
+      </block>
+    </next>
+  </block>
+  <block type="mpython3_button_event" id="Hg[2azb(7(Q?A`E*CK=t" x="151" y="222">
+    <field name="BUTTON">a</field>
+    <field name="ACTION">pressed</field>
+    <next>
+      <block type="mpython_print_to_chart" id="5|j*H3i}X_4msoZ)Ga:8">
+        <mutation xmlns="http://www.w3.org/1999/xhtml" items="1"></mutation>
+        <value name="ADD0">
+          <block type="mpython_read_sound" id="h4ZxIHDgHa-Hni)4a,UH"></block>
+        </value>
+      </block>
+    </next>
+  </block>
+  <block type="mpython_read_light" id="f4(lz#)k,Wt5QEQVud1T" x="338" y="303"></block>
+</xml>

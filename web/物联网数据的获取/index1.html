@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能家居安全官 - 行动工具箱</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; background-color: #f4f4f9; }
+        .container { max-width: 960px; margin: auto; background-color: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        h1, h2 { color: #333; text-align: center; }
+        .module { margin-bottom: 30px; padding: 20px; border: 1px solid #ddd; border-radius: 5px; background-color: #fafafa; }
+        .module h3 { margin-top: 0; color: #0056b3; }
+        /* 为嵌入的iframe或链接按钮添加样式 */
+        .external-link-button {
+            display: inline-block;
+            padding: 10px 20px;
+            margin: 10px 0;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 16px;
+            text-align: center;
+            transition: background-color 0.3s ease;
+        }
+        .external-link-button:hover { background-color: #0056b3; }
+        iframe { border: 1px solid #ccc; width: 100%; min-height: 400px; }
+
+        /* 传感器模拟器样式 */
+        #sensor-simulator { display: flex; flex-direction: column; align-items: center; }
+        #light-value-display { font-size: 24px; font-weight: bold; margin: 15px 0; padding: 10px 20px; background-color: #e9ecef; border-radius: 5px; min-width: 80px; text-align: center; }
+        #light-slider { width: 80%; max-width: 400px; margin-bottom: 15px; }
+        .sensor-buttons button { padding: 8px 15px; margin: 0 5px; cursor: pointer; border: none; border-radius: 4px; background-color: #6c757d; color: white; }
+        .sensor-buttons button:hover { background-color: #5a6268; }
+        #brightness-indicator { width: 100px; height: 100px; border-radius: 50%; border: 2px solid #ccc; display: flex; justify-content: center; align-items: center; font-size: 14px; text-align: center; margin-top: 10px; transition: background-color 0.3s ease; }
+
+        /* MQTT 邮局样式 */
+        #mqtt-visualizer { display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap; padding: 20px; border: 2px dashed #007bff; border-radius: 10px; position: relative; min-height: 250px; }
+        .mqtt-node { border: 1px solid #ccc; padding: 15px; margin: 10px; border-radius: 8px; text-align: center; min-width: 150px; background-color: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .mqtt-node h4 { margin-top: 0; margin-bottom: 10px; }
+        .mqtt-node input[type="text"] { width: 90%; padding: 5px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        .mqtt-node button { padding: 8px 15px; cursor: pointer; background-color: #28a745; color: white; border: none; border-radius: 4px; }
+        .mqtt-node button:hover { background-color: #218838; }
+        #broker { background-color: #ffc107; color: #333; }
+        #subscriber .message-area { min-height: 50px; background-color: #e9ecef; margin-top: 10px; padding: 8px; border-radius: 4px; font-style: italic; color: #495057; }
+        .message-flow { position: absolute; background-color: rgba(0, 123, 255, 0.7); color: white; padding: 5px 10px; border-radius: 15px; font-size: 14px; opacity: 0; transition: all 0.5s ease-in-out; white-space: nowrap; }
+
+        /* 术语小词典样式 (示例：简单列表) */
+        #glossary dl dt { font-weight: bold; color: #0056b3; margin-top: 10px; }
+        #glossary dl dd { margin-left: 20px; color: #555; }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>智能家居安全官 - 行动工具箱</h1>
+
+        <div class="module">
+            <h3>任务核心流程</h3>
+            <p>回顾一下我们“智能家居安全官”行动的完整流程：从发现异常到发出警报！</p>
+            <p>你可以拖动下方的流程图模块，或者点击按钮在新窗口打开流程图工具。</p>
+            <a href="【这里替换成你的LogicFlow流程图页面的URL】" target="_blank" class="external-link-button">打开流程图工具</a>
+        </div>
+
+        <div class="module">
+            <h3>传感器魔法盒 (光线模拟)</h3>
+            <p>体验一下我们的“眼睛”——光线传感器是如何工作的。尝试改变光线条件，看看数值如何变化。</p>
+            <div id="sensor-simulator">
+                <div>光线强度值: <span id="light-value-display">500</span></div>
+                <input type="range" id="light-slider" min="0" max="1023" value="500">
+                <div class="sensor-buttons">
+                    <button onclick="setLightValue(800)">模拟：光线充足</button>
+                    <button onclick="setLightValue(100)">模拟：手指遮挡</button>
+                    <button onclick="setLightValue(1000)">模拟：手电筒照射</button>
+                </div>
+                <div id="brightness-indicator">亮度指示</div>
+            </div>
+        </div>
+
+        <div class="module">
+            <h3>MQTT 邮局 (发布/订阅模拟)</h3>
+            <p>理解警报信息是如何通过MQTT这个“邮局”快速传递的。试试发布一条消息，看看订阅者能否收到！</p>
+            <div id="mqtt-visualizer">
+                <div class="mqtt-node" id="publisher">
+                    <h4>发布者 (传感器)</h4>
+                    <label for="publish-topic">主题(Topic):</label><br>
+                    <input type="text" id="publish-topic" value="home/livingroom/alert"><br>
+                    <label for="publish-message">消息(Message):</label><br>
+                    <input type="text" id="publish-message" value="ALERT!"><br>
+                    <button onclick="publishMessage()">发布消息</button>
+                </div>
+                <div class="mqtt-node" id="broker">
+                    <h4>MQTT 代理 (中转站)</h4>
+                    <p>...</p>
+                </div>
+                <div class="mqtt-node" id="subscriber">
+                    <h4>订阅者 (报警器)</h4>
+                    <label for="subscribe-topic">订阅主题:</label><br>
+                    <input type="text" id="subscribe-topic" value="home/livingroom/alert"><br>
+                    <p>收到的消息:</p>
+                    <div class="message-area" id="received-message">---</div>
+                </div>
+                <div class="message-flow" id="message-animation"></div>
+            </div>
+        </div>
+
+        <div class="module">
+            <h3>术语小词典</h3>
+            <div id="glossary">
+                <dl>
+                    <dt>物联网 (IoT - Internet of Things)</dt>
+                    <dd>让各种物品通过网络连接起来，互相通信的技术。</dd>
+                    <dt>传感器 (Sensor)</dt>
+                    <dd>像人的五官一样，用来感知物理世界信息（如光线、温度）的电子元件。</dd>
+                    <dt>数据采集 (Data Acquisition)</dt>
+                    <dd>使用传感器等设备，获取物理世界信息的过程。</dd>
+                    <dt>MQTT</dt>
+                    <dd>一种轻量级的、适用于物联网设备间通信的“消息传输协议”。</dd>
+                    <dt>发布 (Publish)</dt>
+                    <dd>设备（发布者）将消息发送到指定“主题”的操作。</dd>
+                    <dt>订阅 (Subscribe)</dt>
+                    <dd>设备（订阅者）表示对某个“主题”感兴趣，希望接收该主题下所有消息的操作。</dd>
+                    <dt>主题 (Topic)</dt>
+                    <dd>消息的分类标签或“频道”，用于区分不同类型的消息。</dd>
+                    <dt>代理 (Broker)</dt>
+                    <dd>MQTT的中转服务器，负责接收所有发布的消息，并将其转发给订阅了对应主题的客户端。</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="module">
+            <h3>知识巩固</h3>
+            <p>检验一下你今天作为“智能家居安全官”的学习成果吧！</p>
+            <a href="【这里替换成你的AppBuilder测验页面的URL】" target="_blank" class="external-link-button">开始测验</a>
+        </div>
+    </div>
+
+    <script>
+        // --- 传感器模拟器 (Sensor Simulator) JS ---
+        const lightSlider = document.getElementById('light-slider');
+        const lightValueDisplay = document.getElementById('light-value-display');
+        const brightnessIndicator = document.getElementById('brightness-indicator');
+
+        function updateSensorDisplay(value) {
+            lightValueDisplay.textContent = value;
+            lightSlider.value = value;
+            // 根据亮度值改变指示器背景色和文字（简单示例）
+            const brightnessPercent = Math.min(100, Math.max(0, Math.round((value / 1023) * 100)));
+            brightnessIndicator.style.backgroundColor = `hsl(60, 100%, ${100 - brightnessPercent * 0.6}%)`; // Yellowish, gets darker
+            brightnessIndicator.textContent = `${brightnessPercent}% 亮度`;
+        }
+
+        lightSlider.addEventListener('input', (event) => {
+            updateSensorDisplay(event.target.value);
+        });
+
+        function setLightValue(value) {
+            updateSensorDisplay(value);
+        }
+        // 初始化
+        updateSensorDisplay(lightSlider.value);
+
+
+        // --- MQTT 邮局 (MQTT Visualizer) JS ---
+        const publishTopicInput = document.getElementById('publish-topic');
+        const publishMessageInput = document.getElementById('publish-message');
+        const subscribeTopicInput = document.getElementById('subscribe-topic');
+        const receivedMessageDiv = document.getElementById('received-message');
+        const messageAnimationDiv = document.getElementById('message-animation');
+        const publisherDiv = document.getElementById('publisher');
+        const brokerDiv = document.getElementById('broker');
+        const subscriberDiv = document.getElementById('subscriber');
+
+        function publishMessage() {
+            const topic = publishTopicInput.value.trim();
+            const message = publishMessageInput.value.trim();
+            const subscribedTopic = subscribeTopicInput.value.trim();
+
+            if (!topic || !message) {
+                alert('请输入主题和消息！');
+                return;
+            }
+
+            // 1. 显示发送动画
+            const pubRect = publisherDiv.getBoundingClientRect();
+            const brokerRect = brokerDiv.getBoundingClientRect();
+            const containerRect = document.querySelector('.container').getBoundingClientRect(); // Get container offset
+
+            messageAnimationDiv.textContent = `"${message}" to [${topic}]`;
+            // Adjust for container's position relative to viewport
+            messageAnimationDiv.style.left = `${pubRect.left - containerRect.left + pubRect.width / 2}px`;
+            messageAnimationDiv.style.top = `${pubRect.top - containerRect.top + pubRect.height / 2}px`;
+            messageAnimationDiv.style.opacity = '1';
+            messageAnimationDiv.style.transform = 'translate(-50%, -50%) scale(0.5)';
+
+            // Animate to Broker
+            setTimeout(() => {
+                 messageAnimationDiv.style.left = `${brokerRect.left - containerRect.left + brokerRect.width / 2}px`;
+                 messageAnimationDiv.style.top = `${brokerRect.top - containerRect.top + brokerRect.height / 2}px`;
+                 messageAnimationDiv.style.transform = 'translate(-50%, -50%) scale(1)';
+            }, 100); // Small delay to start animation
+
+            // 2. 检查订阅者是否匹配
+            setTimeout(() => {
+                if (topic === subscribedTopic) {
+                    // Animate to Subscriber
+                    const subRect = subscriberDiv.getBoundingClientRect();
+                    messageAnimationDiv.style.left = `${subRect.left - containerRect.left + subRect.width / 2}px`;
+                    messageAnimationDiv.style.top = `${subRect.top - containerRect.top + subRect.height / 2}px`;
+                    messageAnimationDiv.style.transform = 'translate(-50%, -50%) scale(0.8)';
+
+                    // 3. 更新订阅者消息区域
+                    setTimeout(() => {
+                        receivedMessageDiv.textContent = message;
+                        receivedMessageDiv.style.backgroundColor = '#d4edda'; // Highlight successful reception
+                        messageAnimationDiv.style.opacity = '0'; // Hide animation
+                         setTimeout(() => {
+                            receivedMessageDiv.style.backgroundColor = '#e9ecef'; // Reset background
+                         }, 1000);
+                    }, 500); // Wait for animation to reach subscriber
+                } else {
+                    // 消息到达Broker但未被订阅
+                    receivedMessageDiv.textContent = `--- (未订阅主题: ${topic})`;
+                    receivedMessageDiv.style.backgroundColor = '#f8d7da'; // Indicate not received
+                    messageAnimationDiv.style.opacity = '0'; // Hide animation
+                    setTimeout(() => {
+                        receivedMessageDiv.style.backgroundColor = '#e9ecef'; // Reset background
+                    }, 1000);
+                }
+            }, 600); // Wait for message to reach broker conceptually
+        }
+
+    </script>
+</body>
+</html>

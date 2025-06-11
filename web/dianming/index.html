@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <title>郑老师课堂抽问随机点名</title>
+    <style>
+        /* 基础样式 */
+        :root {
+            --primary-color: #FFB6C1;
+            /* 淡粉色 */
+            --secondary-color: #87CEEB;
+            /* 淡蓝色 */
+            --accent-color: #FFD700;
+            /* 亮黄色 */
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            background: linear-gradient(135deg, #ffe6e6 0%, #fff0f5 100%);
+            font-family: 'Comic Sans MS', cursive;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 动态背景装饰 */
+        .deco-bubble {
+            position: absolute;
+            background: rgba(255, 182, 193, 0.2);
+            border-radius: 50%;
+            animation: float 8s infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0) scale(1);
+            }
+
+            50% {
+                transform: translateY(-20px) scale(0.95);
+            }
+        }
+
+        /* 标题样式 */
+        .header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 240, 245, 0.9);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .header h1 {
+            color: #FF69B4;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 0px white;
+            margin: 0;
+            display: inline-block;
+            position: relative;
+        }
+
+        .header::after {
+            content: '';
+            display: block;
+            width: 200px;
+            height: 20px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 10"><path d="M0 5 Q25 10 50 5 T100 5" fill="none" stroke="%23FF69B4" stroke-width="2"/></svg>');
+            margin: 10px auto;
+        }
+
+        /* 主要内容区域 */
+        .main-content {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        /* 姓名滚动区域 */
+        .name-display {
+            width: 450px;
+            height: 300px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .name-display::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border: 3px dashed var(--primary-color);
+            border-radius: 25px;
+        }
+
+        #name {
+            font-size: 3em;
+            color: #333;
+            transition: all 0.3s;
+        }
+
+        /* 控制区域 */
+        .controls {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        /* 开始按钮 */
+        .start-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .start-btn:hover {
+            transform: scale(1.05);
+            background: #FF69B4;
+        }
+
+        /* 历史记录 */
+        .history {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 15px;
+            max-height: 400px;
+            width: 200px;
+            overflow-y: auto;
+        }
+
+        /* 速度控制 */
+        .speed-control {
+            margin: 20px 0;
+        }
+
+        /* 动态装饰生成 */
+        .deco-bubble {
+            /* 通过JavaScript动态生成 */
+        }
+
+        /* 新增班级选择器样式 */
+        .class-selector {
+            position: absolute;
+            left: 50px;
+            top: 20px;
+            z-index: 100;
+        }
+
+        .class-selector select {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 180px;
+            padding: 12px 40px 12px 20px;
+            border: 2px solid #ff9eb5;
+            border-radius: 25px;
+            background: #fff url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" width="24" height="24" fill="%23ff6b9d"><path d="M7 10l5 5 5-5z"/></svg>') no-repeat 90% 50%;
+            font-family: 'Comic Sans MS', cursive;
+            font-size: 16px;
+            color: #ff6b9d;
+            box-shadow: 0 4px 10px rgba(255, 107, 157, 0.2);
+            transition: all 0.3s;
+        }
+
+        .class-selector select:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 15px rgba(255, 107, 157, 0.3);
+        }
+
+        .class-selector::before {
+            content: "🏫";
+            position: absolute;
+            left: -30px;
+            top: 10px;
+            font-size: 24px;
+        }
+
+        .switch-animation {
+            animation: switchScale 0.5s;
+        }
+
+        @keyframes switchScale {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(0.9);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 动态背景装饰 -->
+    <div class="deco-bubble" style="width:80px; height:80px; top:20%; left:10%"></div>
+    <div class="deco-bubble" style="width:60px; height:60px; top:60%; left:80%"></div>
+
+    <div class="header">
+        <h1>🎉 郑老师课堂抽问随机点名 🎉</h1>
+    </div>
+
+    <div class="main-content">
+        <div class="name-display">
+            <div id="name">点击开始</div>
+        </div>
+
+        <div class="history">
+            <h3>🎁 已抽中名单</h3>
+            <ul id="history-list"></ul>
+            <button onclick="clearHistory()">清空记录</button>
+        </div>
+    </div>
+
+    <div class="controls">
+        <div class="speed-control">
+            <input type="range" id="speed" min="1" max="100" value="50">
+        </div>
+        <button class="start-btn" onclick="toggleRoll()">🎀 开始抽奖</button>
+    </div>
+    <div class="class-selector">
+        <select id="classSelect" onchange="changeClass()">
+        </select>
+    </div>
+
+    <script>
+        // 学生名单
+        // 更新为多班级数据结构
+        // 内嵌的JSON数据
+        const classData = {
+            "classes": [
+                {
+                    "id": 0,
+                    "name": "🌸 704班",
+                    "students": [
+                        "张子涵",
+                        "陈炫昊",
+                        "范梓晨",
+                        "徐一宁",
+                        "陈心持",
+                        "张优雅",
+                        "汪靖宇",
+                        "刘俊贤",
+                        "周祺竣",
+                        "欧俊毅",
+                        "赖钇伊",
+                        "昂梓熙",
+                        "吴依萌",
+                        "罗一瑜",
+                        "张海玲",
+                        "何计辰",
+                        "顾智源",
+                        "陈弈菡",
+                        "刘铭希",
+                        "孟效谦",
+                        "何川",
+                        "胡羽沫",
+                        "陈思颖",
+                        "林希雨",
+                        "奚一诺",
+                        "李长锟",
+                        "金泽宇",
+                        "俞梓谦",
+                        "林徐萱",
+                        "张硕涵",
+                        "吴承雪",
+                        "虞尔柏",
+                        "史侑熙",
+                        "王洪妍",
+                        "陈鑫豪",
+                        "陈俊宇1",  // 请确认数字1是否为必要
+                        "罗佳怡",
+                        "刘敦名",
+                        "朱静琪",
+                        "朱漫妮",
+                        "俞航杰"
+                    ]
+                },
+                {
+                    "id": 1,
+                    "name": "🌼 705班",
+                    "students": [
+                        "郑钧铭", "孙雅茹", "黄玺晋", "奚琦哲",
+                        "洪弟弟", "潘晨曦", "陈诗煜", "林若男",
+                        "郑淑莹", "杨皓哲", "张烨伟", "余子焓",
+                        "张书培", "史汪洋", "胡佳霆", "黄唯嘉",
+                        "刘俊豪", "梁有智", "王思雅", "常云胜",
+                        "徐智孝", "张芷悦", "黄奕衡", "陈梓言",
+                        "胡昕语", "王君博", "陈晨", "姚以轩",
+                        "钱均儒", "赖蔓宁", "郑浩宇", "舒梦柔",
+                        "徐子周", "徐御轩", "蔡亦涵", "张琛",
+                        "鲍妤菡", "钮家昕", "李晨睿", "鲍柯芯",
+                        "陈宇泽"
+                    ]
+                },
+                {
+                    "id": 2,
+                    "name": "🌺 706班",
+                    "students": [
+                        "齐梓涵", "林语泽", "徐雍翔", "张润琼",
+                        "林津丞", "叶子萱", "黄雨墨", "虞一之",
+                        "陈梓静", "邬承佑", "刘瑾宁", "盛晴",
+                        "胡辰浩", "苏幸冉", "黄桢茜", "芦思涵",
+                        "钱骏豪", "刘君浩", "吴淽淇", "陈诗怡",
+                        "汪毅洋", "李耀杰", "王子萱", "吴洛宇",
+                        "汪婧茜", "叶俊熙", "欧巍昊", "谢雅蕊",
+                        "吴佳璇", "朱智宸", "杨欣谕", "曹国梁",
+                        "方子涵", "俞卓燕", "林睿谦", "张珂源",
+                        "顾雨薇", "张帅", "朱紫萌", "朱亦诺",
+                        "叶恩熙"
+                    ]
+                },
+                {
+                    "id": 3,
+                    "name": "🌺 707班",
+                    "students": [
+                        "陈月", "胡宸郗", "马炫祺", "叶倩琰",
+                        "陈镜宇", "王宇琛", "王子恒", "赵凌楉",
+                        "孙安旭", "谢欣妍", "陈杺诺", "朱汶卿",
+                        "肖俊哲", "鲍秋霖", "陈怡诺", "李星喆",
+                        "吴珞褀", "阮以恬", "王梓淳", "吴沛冉",
+                        "陈姿璇", "张嘉恒", "章可馨", "张逸晨",
+                        "陈晓鑫", "游为航", "陈亦宸", "韩易臻",
+                        "黄梓恒", "吴俊博", "张紫晔", "俞知含",
+                        "徐子程", "钱雨辰", "史恒旭", "张欣怡",
+                        "吕昕诺", "王炜博", "张美琪", "黄童童",
+                        "吴毕鸿", "赖嘉睿", "任泓轩"
+                    ]
+                },
+                {
+                    "id": 4,
+                    "name": "🌺 708班",
+                    "students": [
+                        "宋小雅", "胡瑞哲", "章锦宜", "金瑛",
+                        "钱新泽", "侯雨欣", "张智翔", "史佩蚕",
+                        "张浚哲", "李金沛", "葛锦烨", "鲍昱菲",
+                        "李晨", "罗雨涵", "丁朵拉", "阮浩辰",
+                        "余昊泽", "朱建鸿", "林慕轩", "陈佳琦",
+                        "方麒涵", "殷奥星", "张晴睿", "窦雨泽",
+                        "李珎娮", "欧文1", "程麟雅", "张静希",
+                        "吴浩", "郑智心", "陈胤企", "郑昊铭",
+                        "杨瀚景", "陈锦天", "胡智宸", "陈琼亿",
+                        "黄欢", "王雪凝", "周心语", "杨佳臻",
+                        "何紫涵", "王昱翔", "吴沁妍", "陈俊宇",
+                        "王子萱", "周施雨"
+                    ]
+                }
+            ]
+        };
+
+        // 初始化班级选择器
+        function initClassSelector() {
+            const select = document.getElementById('classSelect');
+            classData.classes.forEach(cls => {
+                const option = document.createElement('option');
+                option.value = cls.id;
+                option.textContent = cls.name;
+                select.appendChild(option);
+            });
+        }
+
+        // 状态变量
+        let isRolling = false;
+        let intervalId = null;
+        // 当前班级状态
+        let currentClass;
+
+        // 班级切换函数
+        // 修改后的班级切换函数
+        function changeClass() {
+            const classId = parseInt(document.getElementById('classSelect').value);
+            currentClass = classData.classes.find(c => c.id === classId);
+
+            // 清空显示和历史记录
+            document.getElementById('history-list').innerHTML = '';
+            document.getElementById('name').textContent = "点击开始";
+
+            // 播放切换动画
+            document.querySelector('.name-display').classList.add('switch-animation');
+            setTimeout(() => {
+                document.querySelector('.name-display').classList.remove('switch-animation');
+            }, 500);
+        }
+
+
+        // 随机选择函数
+        function getRandomName() {
+            return currentClass.students[Math.floor(Math.random() * currentClass.students.length)];
+        }
+
+        // 开始/停止函数
+        function toggleRoll() {
+            if (isRolling) {
+                stopRoll();
+            } else {
+                startRoll();
+            }
+        }
+
+        function startRoll() {
+            isRolling = true;
+            document.querySelector('.start-btn').textContent = '🛑 停止抽奖';
+            const speed = document.getElementById('speed').value;
+
+            intervalId = setInterval(() => {
+                document.getElementById('name').textContent = getRandomName();
+                document.getElementById('name').style.transform = `scale(${1 + Math.random() * 0.2})`;
+                document.getElementById('name').style.color = `hsl(${Math.random() * 360}, 70%, 50%)`;
+            }, 100 - speed);
+        }
+
+        function stopRoll() {
+            isRolling = false;
+            clearInterval(intervalId);
+            document.querySelector('.start-btn').textContent = '🎀 开始抽奖';
+
+            // 添加历史记录
+            const historyList = document.getElementById('history-list');
+            const li = document.createElement('li');
+            li.textContent = document.getElementById('name').textContent;
+            historyList.prepend(li);
+        }
+
+        // 清空历史记录
+        function clearHistory() {
+            if (confirm('确定要清空历史记录吗？')) {
+                document.getElementById('history-list').innerHTML = '';
+            }
+        }
+
+        // 初始化速度控制
+        document.getElementById('speed').addEventListener('input', function (e) {
+            if (isRolling) {
+                clearInterval(intervalId);
+                startRoll();
+            }
+        });
+
+        // 初始化时加载班级数据
+        window.onload = function () {
+            initClassSelector();
+            currentClass = classData.classes[0];  // 设置默认班级
+        }
+    </script>
+</body>
+
+</html>

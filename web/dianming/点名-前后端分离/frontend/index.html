@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>大目湾课堂点名系统</title>
+    <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+    <style>
+        :root {
+            --primary-color: #FF6B6B;
+            --secondary-color: #4ECDC4;
+        }
+
+        body {
+            background: #f0f9ff;
+            font-family: 'Microsoft Yahei', Arial, sans-serif;
+            position: relative;
+        }
+
+        .foot{
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            color: #A0B4C0;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 标题样式 */
+        .header {
+            text-align: center;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .header h1 {
+            color: #409EFF;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 0px white;
+            margin: 0;
+            display: inline-block;
+            position: relative;
+        }
+
+        .header::after {
+            content: '';
+            display: block;
+            width: 200px;
+            height: 20px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 10"><path d="M0 5 Q25 10 50 5 T100 5" fill="none" stroke="%23409EFF" stroke-width="2"/></svg>');
+            margin: 10px auto;
+        }
+        /* 级联选择器定位 */
+        .cascader-container {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+        }
+
+        /* 主内容区居中 */
+        .main-content {
+            text-align: center;
+            padding-top: 50px;
+        }
+
+        /* 姓名显示区域 */
+        .name-display {
+            font-size: 3.5rem !important;
+            margin: 10px auto;
+            padding: 10px;
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            width: 60%;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.1s;
+            border: 2px dashed var(--secondary-color);
+        }
+
+        /* 历史记录面板 */
+        .history-panel {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 220px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            padding: 20px;
+            height: 50vh;
+            overflow-y: auto;
+        }
+
+
+        /* 控制按钮 */
+        .control-btn {
+            width: 260px !important;
+            height: 50px !important;
+            font-size: 20px !important;
+            border-radius: 25px !important;
+            margin: 20px 0 !important;
+        }
+
+        /* 滑块调整 */
+        .el-slider {
+            margin: 30px auto !important;
+            width: 70%;
+        }
+
+        /* 历史记录标签 */
+        .el-tag {
+            margin: 6px !important;
+            font-size: 16px !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app">
+        <!-- 级联选择器 -->
+        <div class="cascader-container">
+            <el-cascader v-model="selectedPath" 
+                       :options="gradeOptions"
+                       :props="cascaderProps" 
+                       placeholder="年级 → 班级"
+                       @change="handleClassChange"></el-cascader>
+        </div>
+
+        <!-- 历史记录 -->
+        <el-card class="history-panel">
+            <div slot="header">
+                <span style="font-size:18px;">🎯 已抽中 ({{ history.length }}人)</span>
+                <el-button type="danger" size="mini" @click="clearHistory" 
+                         style="float: right; padding:7px 12px;">
+                    清空
+                </el-button>
+            </div>
+            <div>
+                <el-tag v-for="(name, index) in history" :key="index" 
+                      :type="tagTypes[index % 5]" effect="plain">
+                    {{ name }}
+                </el-tag>
+            </div>
+        </el-card>
+
+        <!-- 主内容 -->
+        <div class="container">
+            <div class="header">
+                <h1>🎉 大目湾课堂抽问随机点名 🎉</h1>
+            </div>
+            <div class="foot">
+                开发维护：大目湾实验学校信息组
+            </div>
+            <div class="main-content">
+                <!-- 姓名显示 -->
+                <div class="name-display" :style="nameStyle">
+                    {{ currentName || '准备就绪' }}
+                </div>
+
+                <!-- 控制按钮 -->
+                <el-button type="primary" @click="toggleRoll" 
+                         class="control-btn" icon="el-icon-video-play">
+                    {{ isRolling ? '停止抽选' : '开始抽选' }}
+                </el-button>
+
+                <!-- 速度控制 -->
+                <el-slider v-model="speed" :min="5" :max="200" @change="updateInterval">
+                    <template slot="append">
+                        <span style="font-size:16px;">速度</span>
+                    </template>
+                </el-slider>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+    <script src="https://unpkg.com/element-ui/lib/index.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script>
+        new Vue({
+            el: '#app',
+            data() {
+                return {
+                    gradeOptions: [],
+                    selectedPath: [],
+                    currentClass: null,
+                    isRolling: false,
+                    intervalId: null,
+                    currentName: '',
+                    nameStyle: {},
+                    history: [],
+                    loading: false,
+                    speed: 100,
+                    tagTypes: ['', 'success', 'warning', 'danger', 'info'],
+                    cascaderProps: {
+                        value: 'id',
+                        label: 'name',
+                        lazy: true,
+                        lazyLoad: this.loadClasses,
+                        leaf: 'leaf'
+                    }
+                }
+            },
+            mounted() {
+                this.loadGrades()
+            },
+            methods: {
+                // 加载年级数据
+                async loadGrades() {
+                    try {
+                        const { data } = await axios.get('http://localhost:5001/api/grades')
+                        this.gradeOptions = data.map(gradeId => ({
+                            id: gradeId,
+                            name: this.gradeNameMapping(gradeId),
+                            classes: []
+                        }))
+                    } catch (error) {
+                        this.$message.error('年级数据加载失败')
+                    }
+                },
+
+                // 年级ID转中文名称
+                gradeNameMapping(gradeId) {
+                    const map = {
+                        grade1: '一年级',
+                        grade2: '二年级',
+                        grade3: '三年级',
+                        grade4: '四年级',
+                        grade5: '五年级',
+                        grade6: '六年级',
+                        grade7: '初一年级',
+                        grade8: '初二年级',
+                        grade9: '初三年级'
+                    }
+                    return map[gradeId] || gradeId
+                },
+
+                // 处理班级选择
+                async loadClasses(node, resolve) {
+                    try {
+                        if (node.level === 0) { // 加载年级
+                            const { data } = await axios.get('http://localhost:5001/api/grades')
+                            resolve(data.map(gradeId => ({
+                                id: gradeId,
+                                name: this.gradeNameMapping(gradeId),
+                                leaf: false
+                            })))
+                        }
+                        else if (node.level === 1) { // 加载班级
+                            const gradeId = node.value
+                            const { data } = await axios.get(`http://localhost:5001/api/classes/${gradeId}`)
+                            resolve(data.map(classId => ({
+                                id: classId,
+                                name: classId.replace('class', '') + '班',
+                                leaf: true
+                            })))
+                        }
+                    } catch (error) {
+                        this.$message.error('数据加载失败')
+                        resolve([])
+                    }
+                },
+
+                // 新增选择完成处理
+                handleClassChange(value) {
+                    if (value.length === 2) {
+                        const [gradeId, classId] = value
+                        this.loadStudents(gradeId, classId)
+                    }
+                },
+
+                // 分离加载学生的方法
+                async loadStudents(gradeId, classId) {
+                    try {
+                        this.loading = true
+                        const { data } = await axios.get(
+                            `http://localhost:5001/api/students/${gradeId}/${classId}`
+                        )
+                        this.currentClass = {
+                            gradeId,
+                            classId,
+                            students: data
+                        }
+                        this.$message.success(`成功加载 ${data.length} 名学生`)
+                    } catch (error) {
+                        this.$message.error('学生数据加载失败')
+                    } finally {
+                        this.loading = false
+                    }
+                },
+
+                // 随机点名逻辑
+                getRandomName() {
+                    return this.currentClass.students[
+                        Math.floor(Math.random() * this.currentClass.students.length)
+                    ]
+                },
+
+                // 开始/停止逻辑
+                toggleRoll() {
+                    console.log("sxc");
+                    if (!this.currentClass) {
+            this.$message({
+                message: '⚠️ 请先选择年级和班级！',
+                type: 'warning',
+                duration: 2000,
+                customClass: 'warning-msg'
+            });
+            return;
+        }
+                    this.isRolling ? this.stopRoll() : this.startRoll()
+                },
+
+                // 新增方法
+                updateInterval() {
+                    if (this.isRolling) {
+                        this.stopRoll()
+                        this.startRoll()
+                    }
+                },
+
+                startRoll() {
+                    this.intervalId = setInterval(() => {
+                        this.currentName = this.currentClass.students[
+                            Math.floor(Math.random() * this.currentClass.students.length)
+                        ]
+                        this.nameStyle = {
+                            transform: `scale(${1 + Math.random() * 0.3})`,
+                            color: `hsl(${Math.random() * 360}, 70%, 50%)`
+                        }
+                    }, 200-this.speed)
+                    this.isRolling = true
+                },
+
+                stopRoll() {
+                    clearInterval(this.intervalId)
+                    this.intervalId = null
+                    this.isRolling = false
+                    if (this.currentName) {
+                        this.history.unshift(this.currentName)
+                    }
+                },
+
+                clearHistory() {
+                    this.history = []
+                    this.$message.success('已清空历史记录')
+                },
+            }
+        })
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,213 @@
+<!--mPythonType:0-->
+<xml xmlns="https://developers.google.com/blockly/xml">
+  <block type="mpython_main" id="P|eUMZwGe|0rwzYz7ltT" x="-236" y="-372">
+    <next>
+      <block type="mpython3_init_wifi" id="%1Eg#dzg4}I3fU:v!rSK">
+        <field name="ssid">xixi</field>
+        <field name="password">12345678</field>
+        <next>
+          <block type="mpython_define_seniverse_weather" id="y0`S4*}khooi,qyQfI;Z">
+            <field name="var_name">w1</field>
+            <value name="info">
+              <block type="mpython_seniverse_city_weather" id="7i#,4q}u_)Uzl6khxPZ*">
+                <field name="api">api_2</field>
+                <field name="key">SMhSshUxuTL0GLVLS</field>
+                <field name="language">zh-Hans</field>
+                <field name="unit">c</field>
+                <value name="location">
+                  <block type="china_city" id="5J]{L6rL[Zj?(3!HlX31">
+                    <field name="province">本地</field>
+                    <field name="city">-</field>
+                  </block>
+                </value>
+              </block>
+            </value>
+            <next>
+              <block type="mpython_define_seniverse_weather" id="KzjII=*S2}X:3Q7@xLO*">
+                <field name="var_name">w2</field>
+                <value name="info">
+                  <block type="mpython_seniverse_city_weather" id="?xg5s!EDMX,QSq|1}i:|">
+                    <field name="api">api_3</field>
+                    <field name="key">SMhSshUxuTL0GLVLS</field>
+                    <field name="language">zh-Hans</field>
+                    <field name="unit">c</field>
+                    <value name="location">
+                      <block type="china_city" id="`50q??6sJfVGhNGIC/!c">
+                        <field name="province">本地</field>
+                        <field name="city">-</field>
+                      </block>
+                    </value>
+                  </block>
+                </value>
+                <next>
+                  <block type="mpython_display_fill" id="=xX:i.-ji~(-GVb:H^3m">
+                    <field name="display_fill">fill(0)</field>
+                    <next>
+                      <block type="mpython_display_DispChar_5lines" id="giGx5n:Q;mZcZ1S%;iI{">
+                        <field name="TEXTMODE">1</field>
+                        <field name="AUTORETURN">False</field>
+                        <value name="DispChar_5lines">
+                          <shadow type="mpython_4_lines" id=":q;ga[dP7CeECF8lo}QJ">
+                            <field name="mpython_4_lines">1</field>
+                          </shadow>
+                        </value>
+                        <value name="message">
+                          <shadow xmlns="http://www.w3.org/1999/xhtml" type="text">
+                            <field name="TEXT"></field>
+                          </shadow>
+                          <block type="text_join" id="MT|qDqJ-kp):a{Xlh?;S">
+                            <mutation items="8"></mutation>
+                            <value name="ADD0">
+                              <block type="mpython_get_seniverse_weather_info" id="A_n2Lu`?Fke`4MS*a}q0">
+                                <field name="var_name">w1</field>
+                                <field name="type">name</field>
+                              </block>
+                            </value>
+                            <value name="ADD1">
+                              <block type="text" id="HDJQ{VI8`iECXo)wuekp">
+                                <field name="TEXT">   </field>
+                              </block>
+                            </value>
+                            <value name="ADD2">
+                              <block type="mpython_get_seniverse_weather_info2" id="{}#fY+Ro--)SV~7mlsaD">
+                                <field name="var_name">w1</field>
+                                <field name="date">0</field>
+                                <field name="type">text_day</field>
+                              </block>
+                            </value>
+                            <value name="ADD3">
+                              <block type="text" id="uJ;iXis(jY6=M_5IE`tg">
+                                <field name="TEXT">   </field>
+                              </block>
+                            </value>
+                            <value name="ADD4">
+                              <block type="mpython_get_seniverse_weather_info2" id="3m+hZ}BlgWE2|`$pK.-f">
+                                <field name="var_name">w1</field>
+                                <field name="date">0</field>
+                                <field name="type">low</field>
+                              </block>
+                            </value>
+                            <value name="ADD5">
+                              <block type="text" id="39w7Z`g82.SBW(N:(%ms">
+                                <field name="TEXT">  - </field>
+                              </block>
+                            </value>
+                            <value name="ADD6">
+                              <block type="mpython_get_seniverse_weather_info2" id="Iq/s@Y0{q1Q|3Z4fS$l)">
+                                <field name="var_name">w1</field>
+                                <field name="date">0</field>
+                                <field name="type">high</field>
+                              </block>
+                            </value>
+                            <value name="ADD7">
+                              <block type="text" id="$N};U$VXeu2|@V)B;9r@">
+                                <field name="TEXT"> 度</field>
+                              </block>
+                            </value>
+                          </block>
+                        </value>
+                        <next>
+                          <block type="mpython_display_DispChar_5lines" id="#,{uVI$1F}+B@Y@~Suu(">
+                            <field name="TEXTMODE">1</field>
+                            <field name="AUTORETURN">False</field>
+                            <value name="DispChar_5lines">
+                              <shadow type="mpython_4_lines" id="?!QmZqY2k=r@b3,1eWrd">
+                                <field name="mpython_4_lines">2</field>
+                              </shadow>
+                            </value>
+                            <value name="message">
+                              <shadow xmlns="http://www.w3.org/1999/xhtml" type="text">
+                                <field name="TEXT"></field>
+                              </shadow>
+                              <block type="text_join" id="{ro9Yi:O5dCvgbgd^ovx">
+                                <mutation items="2"></mutation>
+                                <value name="ADD0">
+                                  <block type="text" id="OpfQ3RU3f(8Qov4SmH+r">
+                                    <field name="TEXT">穿衣指数 : </field>
+                                  </block>
+                                </value>
+                                <value name="ADD1">
+                                  <block type="mpython_get_seniverse_weather_info3" id="WU.M0Yw~%*`m={1y/eYN">
+                                    <field name="var_name">w2</field>
+                                    <field name="type">dressing</field>
+                                  </block>
+                                </value>
+                              </block>
+                            </value>
+                            <next>
+                              <block type="mpython_display_DispChar_5lines" id="@0}awGt!~1T.6~lIHO$5">
+                                <field name="TEXTMODE">1</field>
+                                <field name="AUTORETURN">False</field>
+                                <value name="DispChar_5lines">
+                                  <shadow type="mpython_4_lines" id=",L(h+bBuT/WzSZT`-w$W">
+                                    <field name="mpython_4_lines">3</field>
+                                  </shadow>
+                                </value>
+                                <value name="message">
+                                  <shadow xmlns="http://www.w3.org/1999/xhtml" type="text">
+                                    <field name="TEXT"></field>
+                                  </shadow>
+                                  <block type="text_join" id="Xkc~tjlA9LjNh*cF1tr~">
+                                    <mutation items="2"></mutation>
+                                    <value name="ADD0">
+                                      <block type="text" id="z`Ug?DsHbo@F?7p?sbVT">
+                                        <field name="TEXT">运动指数 : </field>
+                                      </block>
+                                    </value>
+                                    <value name="ADD1">
+                                      <block type="mpython_get_seniverse_weather_info3" id="NQt#=:tG+97tLINT/KJY">
+                                        <field name="var_name">w2</field>
+                                        <field name="type">sport</field>
+                                      </block>
+                                    </value>
+                                  </block>
+                                </value>
+                                <next>
+                                  <block type="mpython_display_DispChar_5lines" id="c-XUHOC6}BaywwR)78bw">
+                                    <field name="TEXTMODE">1</field>
+                                    <field name="AUTORETURN">False</field>
+                                    <value name="DispChar_5lines">
+                                      <shadow type="mpython_4_lines" id="L~kkljMTaoNL~XO;x/P-">
+                                        <field name="mpython_4_lines">4</field>
+                                      </shadow>
+                                    </value>
+                                    <value name="message">
+                                      <shadow xmlns="http://www.w3.org/1999/xhtml" type="text">
+                                        <field name="TEXT"></field>
+                                      </shadow>
+                                      <block type="text_join" id="Gm]PlRWijW(_ZN-*zZM;">
+                                        <mutation items="2"></mutation>
+                                        <value name="ADD0">
+                                          <block type="text" id=",%:xT5C7DyAvne!H1uum">
+                                            <field name="TEXT">紫外线指数 : </field>
+                                          </block>
+                                        </value>
+                                        <value name="ADD1">
+                                          <block type="mpython_get_seniverse_weather_info3" id="|i:[1%G@O-9}9-~BRoN3">
+                                            <field name="var_name">w2</field>
+                                            <field name="type">uv</field>
+                                          </block>
+                                        </value>
+                                      </block>
+                                    </value>
+                                    <next>
+                                      <block type="mpython_display_Show" id="a4fPC@E7[y3M$#g^bI}O"></block>
+                                    </next>
+                                  </block>
+                                </next>
+                              </block>
+                            </next>
+                          </block>
+                        </next>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </next>
+  </block>
+</xml>

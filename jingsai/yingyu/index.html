@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="utf-8">
+		<title></title>
+		<link rel="stylesheet" type="text/css" href="index.css"> 
+	</head>
+	<body>
+		<script src="index.js"></script>
+		<div class="content">
+			<div class="title">英语趣味学习</div>
+			<div class="shenti">
+				<table border="1" class="shenti-tb">
+				    <tr>
+				        <th>中文</th>
+				        <th>英文</th>
+						<th>检查</th>
+				        <th>反馈</th>
+				    </tr>
+				    <tr>
+				        <td>苹果</td>
+				        <td><input type="text" id="userAnswer1"></td>
+				        <td><button onclick="checkAnswer(1)">检查</button></td>
+				        <td id="feedback1"></td>
+						<td id="correctAnswer1" style="display: none;">apple</td>
+				    </tr>
+				    <tr>
+				        <td>香蕉</td>
+				        <td><input type="text" id="userAnswer2" maxlength="1"></td>
+				        <td><button onclick="checkAnswer(2)">检查</button></td>
+				        <td id="feedback2"></td>
+						<td id="correctAnswer2" style="display: none;">banana</td>
+				    </tr>
+				</table>
+				<button onclick="checkAllAnswers()">检查全部</button>
+			</div>
+		</div>
+	</body>
+</html>

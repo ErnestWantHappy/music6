@@ -1,0 +1,343 @@
+<!--mPythonType:0-->
+<xml xmlns="https://developers.google.com/blockly/xml">
+  <variables>
+    <variable id="WuQ+ndJkt[SsS;+AK)s.">face</variable>
+    <variable id="HDW+A!T.~sw@h@g#:hJV">dt_faces</variable>
+  </variables>
+  <block type="mpython3_tilt_detector" id="*_|)!T8/Mr5tW6YnaMvI" x="-573" y="-45">
+    <field name="direction">forward</field>
+    <next>
+      <block type="variables_set" id="=uyzjSCs#(VDQ58SG]dE">
+        <field name="VAR" id="WuQ+ndJkt[SsS;+AK)s.">face</field>
+        <value name="VALUE">
+          <shadow xmlns="http://www.w3.org/1999/xhtml" type="math_number">
+            <field name="NUM">0</field>
+          </shadow>
+          <block type="dict_key_value" id="iGV{KSW*DRTfR~)!96Zf">
+            <value name="dict_name">
+              <shadow xmlns="http://www.w3.org/1999/xhtml" type="text_dict">
+                <field name="TEXT"></field>
+              </shadow>
+              <block type="variables_get" id="QIOtf):LhmG=_D@@LotQ">
+                <field name="VAR" id="HDW+A!T.~sw@h@g#:hJV">dt_faces</field>
+              </block>
+            </value>
+            <value name="dict_items">
+              <shadow type="text" id="mJfkd`{(h_|ALwK`;!+I">
+                <field name="TEXT">Up</field>
+              </shadow>
+            </value>
+          </block>
+        </value>
+      </block>
+    </next>
+  </block>
+  <block type="mpython_main" id="W0kjZL3/tg-W[yCg/V:O" x="-9" y="-63">
+    <next>
+      <block type="dict_create_with" id="Adf1kD5AP_H%w1~Zu+jg">
+        <value name="dict_name">
+          <block type="variables_get" id="1qesAoz$@};ZAWjLY^@Q">
+            <field name="VAR" id="HDW+A!T.~sw@h@g#:hJV">dt_faces</field>
+          </block>
+        </value>
+        <value name="dict_items">
+          <shadow xmlns="http://www.w3.org/1999/xhtml" type="text_dict">
+            <field name="TEXT">"Age":8</field>
+          </shadow>
+          <block type="dict_create_with_items_insert" id="/QMM1ZCmo=pG#lQRJcp=">
+            <mutation xmlns="http://www.w3.org/1999/xhtml" items="6"></mutation>
+            <field name="KEY0">Neutral</field>
+            <field name="KEY1">Up</field>
+            <field name="KEY2">Down</field>
+            <field name="KEY3">Left</field>
+            <field name="KEY4">Right</field>
+            <field name="KEY5">Dizzy</field>
+            <value name="ADD0">
+              <block type="mpython_get_pbm_data" id="7{ryIB1O|kGs7mc!K{9/">
+                <field name="select">0</field>
+                <value name="file_path">
+                  <shadow type="mpython_pbm_image" id="_MZcezZplLBNPQyxg+t4">
+                    <field name="path">face/Eyes/Neutral.pbm</field>
+                  </shadow>
+                </value>
+              </block>
+            </value>
+            <value name="ADD1">
+              <block type="mpython_get_pbm_data" id="#+aU.P2N(o__rR1q0S[Z">
+                <field name="select">0</field>
+                <value name="file_path">
+                  <shadow type="mpython_pbm_image" id="n(d|ADJ9u-W9RCo]`%TE">
+                    <field name="path">face/Eyes/Up.pbm</field>
+                  </shadow>
+                </value>
+              </block>
+            </value>
+            <value name="ADD2">
+              <block type="mpython_get_pbm_data" id="{x18WL-h~L-XJI`a-~(N">
+                <field name="select">0</field>
+                <value name="file_path">
+                  <shadow type="mpython_pbm_image" id="V.k%Ou66QSH4;Ch$T`3k">
+                    <field name="path">face/Eyes/Down.pbm</field>
+                  </shadow>
+                </value>
+              </block>
+            </value>
+            <value name="ADD3">
+              <block type="mpython_get_pbm_data" id="ZXbbZ%Zm]@)qpMw*fuSK">
+                <field name="select">0</field>
+                <value name="file_path">
+                  <shadow type="mpython_pbm_image" id="5P$aaWX@K5uKNABV~!tC">
+                    <field name="path">face/Eyes/Middle left.pbm</field>
+                  </shadow>
+                </value>
+              </block>
+            </value>
+            <value name="ADD4">
+              <block type="mpython_get_pbm_data" id="U_AzxO|LQmnIt~QAo{cC">
+                <field name="select">0</field>
+                <value name="file_path">
+                  <shadow type="mpython_pbm_image" id="Qpdu1z:a5HeJ%VJDPu@]">
+                    <field name="path">face/Eyes/Middle right.pbm</field>
+                  </shadow>
+                </value>
+              </block>
+            </value>
+            <value name="ADD5">
+              <block type="mpython_get_pbm_data" id="K0)DXL95uCE/t`Icj?_$">
+                <field name="select">0</field>
+                <value name="file_path">
+                  <shadow type="mpython_pbm_image" id="2T]bt,VSCashK@=dCaNR">
+                    <field name="path">face/Eyes/Dizzy.pbm</field>
+                  </shadow>
+                </value>
+              </block>
+            </value>
+          </block>
+        </value>
+        <next>
+          <block type="variables_set" id="UMqqU#=aVWp%j-Tt^^2U">
+            <field name="VAR" id="WuQ+ndJkt[SsS;+AK)s.">face</field>
+            <value name="VALUE">
+              <shadow xmlns="http://www.w3.org/1999/xhtml" type="math_number">
+                <field name="NUM">0</field>
+              </shadow>
+              <block type="dict_key_value" id="O={=eXeCDNlA5Jw~S{W4">
+                <value name="dict_name">
+                  <shadow xmlns="http://www.w3.org/1999/xhtml" type="text_dict">
+                    <field name="TEXT"></field>
+                  </shadow>
+                  <block type="variables_get" id="7tS.`@Y%;K1,QLk9ztYr">
+                    <field name="VAR" id="HDW+A!T.~sw@h@g#:hJV">dt_faces</field>
+                  </block>
+                </value>
+                <value name="dict_items">
+                  <shadow type="text" id="Kn3H^F}jovtDl=(7wzig">
+                    <field name="TEXT">Neutral</field>
+                  </shadow>
+                </value>
+              </block>
+            </value>
+            <next>
+              <block type="controls_repeat_forever" id="NQ8DhR.Oq0${K2Lzao]9">
+                <statement name="DO">
+                  <block type="mpython_display_fill" id="WeI.O}Y:a1e`?YV~=6;/">
+                    <field name="display_fill">fill(0)</field>
+                    <next>
+                      <block type="controls_if" id="3w!`IsQ*UkmV;}FR;[t;">
+                        <mutation else="1"></mutation>
+                        <value name="IF0">
+                          <block type="mpython_is_shaked" id="gj[oR=~#3|CYb+y;#byJ">
+                            <field name="action">shaked</field>
+                          </block>
+                        </value>
+                        <statement name="DO0">
+                          <block type="mpython_display_pbm_data" id="lNwU6ChUlYE45?vb%$L;">
+                            <value name="x">
+                              <shadow type="math_number" id="~uT9=|$4`(V+VYNqBRw5">
+                                <field name="NUM">20</field>
+                              </shadow>
+                            </value>
+                            <value name="y">
+                              <shadow type="math_number" id="as,yTd%@Ve+}8~7%Q4g)">
+                                <field name="NUM">0</field>
+                              </shadow>
+                            </value>
+                            <value name="pbm_data">
+                              <block type="dict_key_value" id=".mwCeKf}!Ekq495f6Z#2">
+                                <value name="dict_name">
+                                  <shadow xmlns="http://www.w3.org/1999/xhtml" type="text_dict">
+                                    <field name="TEXT"></field>
+                                  </shadow>
+                                  <block type="variables_get" id="L6LW`{`2:A|iX.B3T0Df">
+                                    <field name="VAR" id="HDW+A!T.~sw@h@g#:hJV">dt_faces</field>
+                                  </block>
+                                </value>
+                                <value name="dict_items">
+                                  <shadow type="text" id="i56FXQR)a*L/9j1V/?}$">
+                                    <field name="TEXT">Dizzy</field>
+                                  </shadow>
+                                </value>
+                              </block>
+                            </value>
+                            <next>
+                              <block type="mpython_display_Show" id="gsTmu/Er4#UQF:4oZST#">
+                                <next>
+                                  <block type="mpython_sleep_ms" id="Q4/hNgJ)Y%JFFGiH)xUA">
+                                    <field name="ms_us">ms</field>
+                                    <value name="duration">
+                                      <shadow type="math_number" id="X-zDH6y;XRt.+0vUnC$9">
+                                        <field name="NUM">1000</field>
+                                      </shadow>
+                                    </value>
+                                  </block>
+                                </next>
+                              </block>
+                            </next>
+                          </block>
+                        </statement>
+                        <statement name="ELSE">
+                          <block type="mpython_display_pbm_data" id="%,j/yy+mA*0Xkr;U0H6A">
+                            <value name="x">
+                              <shadow type="math_number" id="7++Y(jo=O.*=X(sJgn[2">
+                                <field name="NUM">20</field>
+                              </shadow>
+                            </value>
+                            <value name="y">
+                              <shadow type="math_number" id="Bqmnc.`c}aw8VL(yI(cs">
+                                <field name="NUM">0</field>
+                              </shadow>
+                            </value>
+                            <value name="pbm_data">
+                              <block type="variables_get" id="_EE86|OkK|a-v,HCc.g]">
+                                <field name="VAR" id="WuQ+ndJkt[SsS;+AK)s.">face</field>
+                              </block>
+                            </value>
+                            <next>
+                              <block type="mpython_display_Show" id="]ub;50F37(D2L,1}nW+V"></block>
+                            </next>
+                          </block>
+                        </statement>
+                      </block>
+                    </next>
+                  </block>
+                </statement>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </next>
+  </block>
+  <block type="mpython3_tilt_detector" id="r83H[dNM;S2KK2G5qB[!" x="-574" y="49">
+    <field name="direction">back</field>
+    <next>
+      <block type="variables_set" id="3*kO0f^5005~*7Eu6@IQ">
+        <field name="VAR" id="WuQ+ndJkt[SsS;+AK)s.">face</field>
+        <value name="VALUE">
+          <shadow xmlns="http://www.w3.org/1999/xhtml" type="math_number">
+            <field name="NUM">0</field>
+          </shadow>
+          <block type="dict_key_value" id="fHflgJ,_Hon-`i,EdL9L">
+            <value name="dict_name">
+              <shadow xmlns="http://www.w3.org/1999/xhtml" type="text_dict">
+                <field name="TEXT"></field>
+              </shadow>
+              <block type="variables_get" id="/R-}x=vsrRur.}~u`%zN">
+                <field name="VAR" id="HDW+A!T.~sw@h@g#:hJV">dt_faces</field>
+              </block>
+            </value>
+            <value name="dict_items">
+              <shadow type="text" id="V]p~QaorWwUIpmj^yRd}">
+                <field name="TEXT">Down</field>
+              </shadow>
+            </value>
+          </block>
+        </value>
+      </block>
+    </next>
+  </block>
+  <block type="mpython3_tilt_detector" id="ExFw]*pr8NzQGs~c1^kj" x="-576" y="140">
+    <field name="direction">left</field>
+    <next>
+      <block type="variables_set" id="r{KY{4v:X:ubH$|P#aDL">
+        <field name="VAR" id="WuQ+ndJkt[SsS;+AK)s.">face</field>
+        <value name="VALUE">
+          <shadow xmlns="http://www.w3.org/1999/xhtml" type="math_number">
+            <field name="NUM">0</field>
+          </shadow>
+          <block type="dict_key_value" id="$4@0saMb0JgHbLWV36J4">
+            <value name="dict_name">
+              <shadow xmlns="http://www.w3.org/1999/xhtml" type="text_dict">
+                <field name="TEXT"></field>
+              </shadow>
+              <block type="variables_get" id="M18cH[esJ+A)k|AyC(Z/">
+                <field name="VAR" id="HDW+A!T.~sw@h@g#:hJV">dt_faces</field>
+              </block>
+            </value>
+            <value name="dict_items">
+              <shadow type="text" id="@jP=p7cSgqx@{y$4yCbW">
+                <field name="TEXT">Left</field>
+              </shadow>
+            </value>
+          </block>
+        </value>
+      </block>
+    </next>
+  </block>
+  <block type="mpython3_tilt_detector" id="6p{/f(#Pb]BV4y|Cx1cD" x="-575" y="231">
+    <field name="direction">right</field>
+    <next>
+      <block type="variables_set" id="I-HycHo;^+Rf%-^TYWpc">
+        <field name="VAR" id="WuQ+ndJkt[SsS;+AK)s.">face</field>
+        <value name="VALUE">
+          <shadow xmlns="http://www.w3.org/1999/xhtml" type="math_number">
+            <field name="NUM">0</field>
+          </shadow>
+          <block type="dict_key_value" id="IW:N2iD2,_Eq0P^bmL@n">
+            <value name="dict_name">
+              <shadow xmlns="http://www.w3.org/1999/xhtml" type="text_dict">
+                <field name="TEXT"></field>
+              </shadow>
+              <block type="variables_get" id="rL|ZUeaO1`Jn9#bPum]9">
+                <field name="VAR" id="HDW+A!T.~sw@h@g#:hJV">dt_faces</field>
+              </block>
+            </value>
+            <value name="dict_items">
+              <shadow type="text" id="=q#P)oQxY`NWlC,#RiEE">
+                <field name="TEXT">Right</field>
+              </shadow>
+            </value>
+          </block>
+        </value>
+      </block>
+    </next>
+  </block>
+  <block type="mpython3_tilt_detector" id="=(w;jKt_7SDS*^RC%tI-" x="-575" y="320">
+    <field name="direction">none</field>
+    <next>
+      <block type="variables_set" id="YqP0-Ect+:VJ5xjnhAUI">
+        <field name="VAR" id="WuQ+ndJkt[SsS;+AK)s.">face</field>
+        <value name="VALUE">
+          <shadow xmlns="http://www.w3.org/1999/xhtml" type="math_number">
+            <field name="NUM">0</field>
+          </shadow>
+          <block type="dict_key_value" id="q[Q_]Cv??vPXVs77;(@4">
+            <value name="dict_name">
+              <shadow xmlns="http://www.w3.org/1999/xhtml" type="text_dict">
+                <field name="TEXT"></field>
+              </shadow>
+              <block type="variables_get" id="lOv([RgR|.V?C|fZ]}K@">
+                <field name="VAR" id="HDW+A!T.~sw@h@g#:hJV">dt_faces</field>
+              </block>
+            </value>
+            <value name="dict_items">
+              <shadow type="text" id="3D6ZHY?7_Du_*Pav{A~B">
+                <field name="TEXT">Neutral</field>
+              </shadow>
+            </value>
+          </block>
+        </value>
+      </block>
+    </next>
+  </block>
+</xml>

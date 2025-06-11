@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>酒店WiFi连接向导 - 小新的妈妈篇</title>
+    <script src="https://cdn.tailwindcss.com/3.4.3"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        /* 기본 스타일 */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #4a5568; border-radius: 4px; }
+        html.dark ::-webkit-scrollbar-thumb { background: #718096; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+            transition: background-color 0.3s ease, color 0.3s ease;
+            background-image: url('ziyuan/beijing.jpg');
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+        .fade-in { animation: fadeInAnimation 0.5s ease-in-out forwards; }
+        @keyframes fadeInAnimation { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .step-card { transition: all 0.3s ease-in-out; }
+        .btn { transition: all 0.2s ease-in-out; }
+        .btn:hover { transform: translateY(-2px); }
+        .wifi-option:hover { transform: scale(1.03); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05); }
+        .wifi-option.selected { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.3); }
+        html.dark .wifi-option.selected { border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(96,165,250,0.3); }
+
+        main { background-color: rgba(255,255,255,0.92); }
+        html.dark main { background-color: rgba(30,41,59,0.92); }
+
+        /* 네트워크 패널 이미지 및 드롭 존 */
+        #networkPanelContainer {
+            position: relative; /* For absolute positioning of drop zones */
+            margin: 20px auto;
+            display: inline-block; /* So it takes the width of the image */
+        }
+        #panelImage {
+            display: block; /* Removes extra space below image */
+            max-width: 100%; /* Ensure it's responsive */
+            height: auto;
+        }
+        .drop-zone {
+            position: absolute;
+            /* DEBUG: background-color: rgba(255, 0, 0, 0.3); border: 1px dashed red; */
+            cursor: pointer;
+        }
+        .drop-zone.drag-over {
+            /* DEBUG: background-color: rgba(0, 255, 0, 0.4); */
+            border: 2px dashed #22c55e; /* green-500 */
+        }
+        html.dark .drop-zone.drag-over {
+            border-color: #10b981; /* emerald-500 */
+        }
+
+
+        .ethernet-cable { width: 100px; margin-top: 10px; cursor: grab; text-align: center; }
+        .ethernet-cable img { height: 48px; width: auto; display: inline-block; margin-bottom: 4px;}
+
+        #passwordModal { transition: opacity 0.3s ease-in-out; }
+        #passwordModal.modal-hidden { opacity: 0; pointer-events: none; }
+        .modal-overlay { transition: opacity 0.3s ease-in-out; }
+        #passwordModal.modal-hidden .modal-overlay { opacity: 0; }
+        .modal-content { transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out; }
+        #passwordModal.modal-hidden .modal-content { opacity: 0; transform: translateY(-20px) scale(0.95); }
+        
+        /* 캐릭터 및 말풍선 스타일 */
+        #characterScenario {
+            position: fixed;
+            bottom: 10px;
+            left: 10px;
+            z-index: 20; 
+        }
+        #characterImage {
+            display: block;
+            height: 280px; /* Adjust as needed */
+        }
+        #speechBubble {
+            position: absolute;
+            bottom: 240px;  /* Position above character's head. Adjust based on characterImage height */
+            left: 30px;     /* Start slightly to the right of character's left edge */
+            width: 280px; 
+            background-color: white;
+            padding: 12px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: #374151; 
+        }
+        html.dark #speechBubble {
+            background-color: #374151; 
+            color: #d1d5db; 
+        }
+        #speechBubble::after { /* 말풍선 꼬리 */
+            content: '';
+            position: absolute;
+            top: 100%; /* Bubble 바닥에 위치 */
+            left: 30px; /* Bubble 왼쪽에서 꼬리 위치 조정 */
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid white; /* Bubble 배경색과 동일 */
+        }
+        html.dark #speechBubble::after {
+            border-top-color: #374151; /* Dark mode 꼬리 색상 */
+        }
+
+        @media (max-width: 768px) {
+            #characterImage { height: 180px; }
+            #speechBubble { width: 220px; font-size: 0.8rem; bottom: 150px; left: 10px; }
+            main { padding: 1.5rem 1rem; margin-top:2rem; }
+            .ethernet-cable img { height: 40px; }
+        }
+        @media (max-width: 480px) {
+             #characterScenario { display: none; } /* On very small screens, hide character to save space */
+             main { margin-top: 1rem; }
+        }
+    </style>
+    <script>
+        // 테마 관리 (변경 없음)
+        const K_PREFERRED_THEME = 'preferred_theme';
+        function applyTheme(theme) { if (theme === 'dark') { document.documentElement.classList.add('dark'); } else { document.documentElement.classList.remove('dark'); } }
+        function getPreferredTheme() { const S = localStorage.getItem(K_PREFERRED_THEME); if (S) return S; return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+        function setTheme(theme) { localStorage.setItem(K_PREFERRED_THEME, theme); applyTheme(theme); }
+        document.addEventListener('DOMContentLoaded', () => { applyTheme(getPreferredTheme()); const T=document.getElementById('themeToggleButton'); if(T) T.addEventListener('click', ()=>{setTheme(getPreferredTheme()==='dark'?'light':'dark');});});
+    </script>
+</head>
+<body class="bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-200 min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8">
+
+    <button id="themeToggleButton" aria-label="切换主题" class="fixed top-4 right-4 p-2 rounded-full bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors duration-200 shadow z-50">
+        <i class="fas fa-sun text-yellow-500 dark:hidden"></i>
+        <i class="fas fa-moon text-indigo-400 hidden dark:inline"></i>
+    </button>
+
+    <div id="characterScenario">
+        <div id="speechBubble">
+            <p id="bubbleText">我正在出差，想看学校的艺术汇演，但是酒店房间的WiFi连上了却不能上网。我得赶紧弄好网络！</p>
+        </div>
+        <img src="ziyuan/renwu.png" alt="小新的妈妈" id="characterImage">
+    </div>
+
+    <main class="w-full max-w-2xl shadow-2xl rounded-xl p-6 sm:p-8 lg:p-10 space-y-8 fade-in mt-8 sm:mt-12">
+        <header class="text-center">
+            <h1 class="text-3xl sm:text-4xl font-bold text-blue-600 dark:text-blue-400">酒店WiFi连接向导</h1>
+             <p class="mt-2 text-slate-600 dark:text-slate-400">帮助小新的妈妈连接酒店网络</p>
+        </header>
+
+        <section id="step1" class="step-card space-y-6 fade-in">
+            <div class="flex items-center space-x-3">
+                <div class="bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-lg font-bold">1</div>
+                <h2 class="text-2xl font-semibold">连接网络接口</h2>
+            </div>
+            <p id="step1Instruction" class="text-slate-600 dark:text-slate-400">小新的妈妈正在出差，她想在酒店观看学校的艺术汇演，发现房间的WiFi连接后不能上网。请帮助她将网线连接到正确的接口。</p>
+
+            <div class="text-center"> <div id="networkPanelContainer">
+                    <img src="ziyuan/mianban.png" alt="网络连接面板" id="panelImage">
+                    <div id="dropZoneLan" class="drop-zone" data-port-type="lan" 
+                         style="left: 15%; top: 25%; width: 25%; height: 50%;"></div>
+                    <div id="dropZoneWan" class="drop-zone" data-port-type="wan"
+                         style="left: 58%; top: 25%; width: 25%; height: 50%;"></div>
+                    </div>
+            </div>
+
+            <div class="ethernet-cable text-center" id="ethernetCable" draggable="true">
+                <img src="ziyuan/wangxian.png" alt="网线头">
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">拖动网线头到接口</p>
+            </div>
+            <div id="step1Error" class="text-red-500 dark:text-red-400 text-sm mt-2 h-5 text-center"></div>
+        </section>
+
+        <section id="step2" class="step-card space-y-6 hidden">
+            <div class="flex items-center space-x-3">
+                <div class="bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-lg font-bold">2</div>
+                <h2 class="text-2xl font-semibold">选择无线网络</h2>
+            </div>
+            <p class="text-slate-600 dark:text-slate-400">接口已正确连接！现在请从下方列表中选择酒店的官方WiFi网络：<strong class="text-emerald-600 dark:text-emerald-400">"酒店官方高速WiFi"</strong>。密码是: <strong class="text-emerald-600 dark:text-emerald-400">12345678</strong></p>
+            <div id="wifiList" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            <div id="step2Error" class="text-red-500 dark:text-red-400 text-sm mt-2 h-5"></div>
+        </section>
+
+        <section id="connectionStatus" class="text-center p-6 bg-slate-50 dark:bg-slate-700 rounded-lg hidden">
+            <div id="statusIcon" class="text-5xl mb-4"></div>
+            <h3 id="statusTitle" class="text-2xl font-semibold mb-2"></h3>
+            <p id="statusMessage" class="text-slate-600 dark:text-slate-400"></p>
+            <button id="resetButton" class="mt-6 btn bg-amber-500 hover:bg-amber-600 text-white font-semibold py-2 px-5 rounded-lg shadow active:bg-amber-700">
+                <i class="fas fa-redo mr-2"></i>重新开始
+            </button>
+        </section>
+    </main>
+
+    <div id="passwordModal" class="modal-hidden fixed inset-0 z-40 flex items-center justify-center p-4">
+        <div class="modal-overlay fixed inset-0 bg-black/50 dark:bg-black/70 backdrop-blur-sm"></div>
+        <div class="modal-content relative bg-white dark:bg-slate-800 p-6 rounded-xl shadow-2xl w-full max-w-md space-y-4">
+            <h3 id="modalTitle" class="text-xl font-semibold text-slate-800 dark:text-slate-200">输入密码</h3>
+            <p id="modalPrompt" class="text-sm text-slate-600 dark:text-slate-400">请输入 <strong id="modalWifiName" class="text-blue-600 dark:text-blue-400"></strong> 的密码。</p>
+            <div>
+                <input type="password" id="modalWifiPassword" class="w-full p-3 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 outline-none bg-white dark:bg-slate-700 transition-shadow" placeholder="输入密码...">
+                <p id="modalError" class="text-red-500 dark:text-red-400 text-xs mt-1 h-4"></p>
+            </div>
+            <div class="flex justify-end space-x-3">
+                <button id="modalCancelButton" class="btn bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-medium py-2 px-4 rounded-lg">取消</button>
+                <button id="modalConnectButton" class="btn bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg shadow active:bg-blue-800">
+                    <i class="fas fa-wifi mr-1.5"></i>连接
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="mt-12 text-center text-sm text-slate-500 dark:text-slate-400 pb-8">
+        <p>&copy; 2024 酒店WiFi连接向导</p>
+        <p class="mt-1">作者姓名: 郑东旭</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const step1 = document.getElementById('step1');
+            const step2 = document.getElementById('step2');
+            const connectionStatus = document.getElementById('connectionStatus');
+            const step1Error = document.getElementById('step1Error');
+            const ethernetCable = document.getElementById('ethernetCable');
+            const bubbleText = document.getElementById('bubbleText');
+            
+            // 드롭 존 DOM 요소 가져오기
+            const dropZoneLan = document.getElementById('dropZoneLan');
+            const dropZoneWan = document.getElementById('dropZoneWan');
+            // mianban.png에 WAN 포트가 여러 개 있다면 여기에 추가 선택자를 넣습니다.
+            // const dropZoneWan2 = document.getElementById('dropZoneWan2'); 
+            
+            const allDropZones = [dropZoneLan, dropZoneWan /*, dropZoneWan2 */].filter(Boolean); // filter(Boolean)은 null/undefined 요소를 제거합니다.
+
+            let selectedWifi = null;
+            let dragItem = null;
+
+            const wifiNetworks = [ /* WiFi 목록은 변경되지 않음 */
+                { name: "酒店官方高速WiFi", password: "12345678", secure: true, icon: "fa-wifi" },
+                { name: "客房-201", password: "guest123", secure: true, icon: "fa-signal" },
+                { name: "大堂免费WiFi", password: null, secure: false, icon: "fa-lock-open" },
+                { name: "会议室专用", password: "meetingsecure", secure: true, icon: "fa-briefcase" },
+                { name: "隔壁老王的WiFi", password: "neighborpassword", secure: true, icon: "fa-network-wired" }
+            ];
+            
+            // 나머지 JS 변수 선언 (이전과 동일)
+            const step2Error = document.getElementById('step2Error');
+            const wifiListContainer = document.getElementById('wifiList');
+            const statusIcon = document.getElementById('statusIcon');
+            const statusTitle = document.getElementById('statusTitle');
+            const statusMessage = document.getElementById('statusMessage');
+            const resetButton = document.getElementById('resetButton');
+            const passwordModal = document.getElementById('passwordModal');
+            const modalWifiName = document.getElementById('modalWifiName');
+            const modalPrompt = document.getElementById('modalPrompt');
+            const modalWifiPasswordInput = document.getElementById('modalWifiPassword');
+            const modalError = document.getElementById('modalError');
+            const modalCancelButton = document.getElementById('modalCancelButton');
+            const modalConnectButton = document.getElementById('modalConnectButton');
+            const step1Instruction = document.getElementById('step1Instruction');
+
+
+            ethernetCable.addEventListener('dragstart', (e) => {
+                dragItem = e.target.closest('.ethernet-cable');
+                setTimeout(() => { if (dragItem) dragItem.style.opacity = '0.5'; }, 0);
+                step1Error.textContent = '';
+            });
+
+            ethernetCable.addEventListener('dragend', () => {
+                if (dragItem) { dragItem.style.opacity = '1'; dragItem = null; }
+            });
+
+            // 새로운 드롭 존에 이벤트 리스너 연결
+            allDropZones.forEach(zone => {
+                zone.addEventListener('dragover', (e) => { 
+                    e.preventDefault(); 
+                    zone.classList.add('drag-over'); 
+                });
+                zone.addEventListener('dragleave', () => { 
+                    zone.classList.remove('drag-over'); 
+                });
+                zone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('drag-over');
+                    if (dragItem) { 
+                        handlePortSelection(zone.dataset.portType); 
+                    }
+                });
+                // 드롭 존을 클릭해도 드래그하라는 메시지가 표시되도록 합니다.
+                zone.addEventListener('click', () => { 
+                    step1Error.textContent = "请拖动上方的网线头到面板上的目标接口区域。";
+                });
+            });
+            
+            function handlePortSelection(portType) {
+                if (portType === 'lan') {
+                    step1.classList.add('hidden');
+                    step2.classList.remove('hidden');
+                    step2.classList.add('fade-in');
+                    renderWifiList();
+                    if(bubbleText) bubbleText.textContent = "太棒了，接口看起来接对了！现在我来选一下酒店的WiFi。";
+                } else { 
+                    step1Error.textContent = '接口选择错误！对于这个房间的网络设置，请尝试连接到面板上标有 "LAN" 的区域。';
+                     if(bubbleText) bubbleText.textContent = "哎呀，这个接口不对吗？我再试试别的...";
+                }
+            }
+
+            function renderWifiList() { // 이전과 동일
+                const wifiListContainer = document.getElementById('wifiList');
+                wifiListContainer.innerHTML = '';
+                wifiNetworks.forEach(wifi => {
+                    const wifiDiv = document.createElement('div');
+                    wifiDiv.className = 'wifi-option p-4 bg-slate-50 dark:bg-slate-700 rounded-lg shadow hover:shadow-lg border-2 border-transparent cursor-pointer transition-all duration-200 flex items-center space-x-3';
+                    wifiDiv.innerHTML = `
+                        <i class="fas ${wifi.icon} text-xl ${wifi.password === null ? 'text-yellow-500' : (wifi.secure ? 'text-blue-500 dark:text-blue-400' : 'text-red-500 dark:text-red-400')}"></i>
+                        <span class="flex-grow">${wifi.name}</span>
+                        ${wifi.password !== null ? '<i class="fas fa-lock text-slate-400 dark:text-slate-500"></i>' : '<i class="fas fa-unlock text-slate-400 dark:text-slate-500"></i>'}
+                    `;
+                    wifiDiv.addEventListener('click', () => {
+                        document.querySelectorAll('.wifi-option').forEach(opt => opt.classList.remove('selected'));
+                        wifiDiv.classList.add('selected');
+                        selectedWifi = wifi;
+                        step2Error.textContent = '';
+                        if (selectedWifi.password === null) { 
+                            step2.classList.add('hidden');
+                            showConnectionStatus('warning', '连接不安全', `已连接到开放网络 "${selectedWifi.name}"。请注意您的网络数据安全。`, 'fas fa-exclamation-triangle text-yellow-500');
+                            if(bubbleText) bubbleText.textContent = `连接到了 "${selectedWifi.name}"，但这是个开放网络，看汇演应该没问题，不过还是要注意安全。`;
+                        } else { 
+                            openPasswordModal();
+                            if(bubbleText) bubbleText.textContent = `选择了 "${selectedWifi.name}"，现在需要输入密码了。`;
+                        }
+                    });
+                    wifiListContainer.appendChild(wifiDiv);
+                });
+            }
+
+            function openPasswordModal() { // 이전과 동일
+                if (!selectedWifi) return;
+                modalWifiName.textContent = selectedWifi.name;
+                modalPrompt.innerHTML = `请输入 <strong class="text-blue-600 dark:text-blue-400">${selectedWifi.name}</strong> 的密码。`;
+                modalWifiPasswordInput.value = '';
+                modalError.textContent = '';
+                passwordModal.classList.remove('modal-hidden');
+                setTimeout(() => modalWifiPasswordInput.focus(), 50);
+            }
+
+            function closePasswordModal() { // 이전과 동일
+                passwordModal.classList.add('modal-hidden');
+                 if(bubbleText && selectedWifi && step2.classList.contains('hidden')) { /* Only reset if not immediately proceeding to password */ } 
+                 else if (bubbleText && selectedWifi) { bubbleText.textContent = `我正在选择酒店的WiFi网络...`;}
+
+            }
+            
+            modalCancelButton.addEventListener('click', closePasswordModal);
+            passwordModal.querySelector('.modal-overlay').addEventListener('click', closePasswordModal);
+
+            modalConnectButton.addEventListener('click', () => { // 이전과 동일
+                if (!selectedWifi) return;
+                const enteredPassword = modalWifiPasswordInput.value;
+                if (!enteredPassword) { modalError.textContent = '请输入密码。'; return; }
+
+                if (enteredPassword === selectedWifi.password) {
+                    closePasswordModal();
+                    step2.classList.add('hidden'); 
+                    showConnectionStatus('success', '连接成功!', `您已成功连接到 "${selectedWifi.name}"。现在可以观看艺术汇演了！`, 'fas fa-check-circle text-green-500');
+                    if(bubbleText) bubbleText.textContent = `网络通了！太好了，可以看宝贝的演出了！`;
+                } else {
+                    modalError.textContent = '密码错误，请重试。';
+                    modalWifiPasswordInput.focus();
+                    modalWifiPasswordInput.select();
+                    if(bubbleText) bubbleText.textContent = `密码不对...我再仔细想想。`;
+                }
+            });
+            
+            modalWifiPasswordInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') modalConnectButton.click(); });
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !passwordModal.classList.contains('modal-hidden')) closePasswordModal(); });
+
+            function showConnectionStatus(type, title, message, iconClass) { // 이전과 동일
+                step1.classList.add('hidden'); step2.classList.add('hidden'); 
+                connectionStatus.classList.remove('hidden'); connectionStatus.classList.add('fade-in');
+                statusIcon.innerHTML = `<i class="${iconClass}"></i>`;
+                statusTitle.textContent = title; statusMessage.textContent = message;
+                if (type === 'success') { statusTitle.className = 'text-2xl font-semibold mb-2 text-green-600 dark:text-green-400'; } 
+                else if (type === 'warning') { statusTitle.className = 'text-2xl font-semibold mb-2 text-yellow-600 dark:text-yellow-400'; } 
+                else { statusTitle.className = 'text-2xl font-semibold mb-2 text-red-600 dark:text-red-400'; }
+            }
+
+            resetButton.addEventListener('click', () => { // 이전과 동일, 말풍선 텍스트 초기화 추가
+                selectedWifi = null;
+                step1Error.textContent = ''; step2Error.textContent = '';
+                modalError.textContent = ''; modalWifiPasswordInput.value = '';
+                document.querySelectorAll('.wifi-option').forEach(opt => opt.classList.remove('selected'));
+                connectionStatus.classList.add('hidden');
+                if (!passwordModal.classList.contains('modal-hidden')) { closePasswordModal(); }
+                step2.classList.add('hidden'); step1.classList.remove('hidden'); step1.classList.add('fade-in');
+                applyTheme(getPreferredTheme());
+                if(bubbleText) bubbleText.textContent = "我正在出差，想看学校的艺术汇演，但是酒店房间的WiFi连上了却不能上网。我得赶紧弄好网络！";
+                if(step1Instruction) step1Instruction.textContent = "小新的妈妈正在出差，她想在酒店观看学校的艺术汇演，发现房间的WiFi连接后不能上网。请帮助她将网线连接到正确的接口。";
+            });
+
+            step1.classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>

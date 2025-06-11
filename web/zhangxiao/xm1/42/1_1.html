@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第一单元 数字世界</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <style>
+        .content-section {
+            background: white;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        .data-table th,
+        .data-table td {
+            padding: 12px;
+            border: 1px solid #dee2e6;
+            text-align: left;
+        }
+        .diagram {
+            max-width: 80%;
+            margin: 20px auto;
+            display: block;
+        }
+        .experiment-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .step-number {
+            color: #3498db;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="back-container">
+            <a href="index.html" class="grade-card" style="max-width:200px;margin:0 0 20px 0;padding:15px 25px;">
+                ← 返回单元列表
+            </a>
+        </div>
+
+        <div class="content-section">
+            <h2 class="unit-title">1.1 数字信号的特征</h2>
+            
+            <section class="text-content">
+    <h3>数字信号基本特性</h3>
+    <p>数字信号通过离散的0/1组合表示信息，具有抗干扰能力强、易于存储和处理的特点...</p>
+    
+    <h3>采样定理验证</h3>
+    <div class="experiment-box">
+        <p>根据奈奎斯特采样定理，采样频率应至少是信号最高频率的2倍...</p>
+        <img src="../images/sampling_diagram.png" alt="采样定理示意图" class="diagram">
+    </div>
+            
+            <h3>典型数字设备参数对照表</h3>
+            <table class="data-table">
+                <tr>
+                    <th>设备类型</th>
+                    <th>采样频率</th>
+                    <th>量化位数</th>
+                    <th>典型应用</th>
+                </tr>
+                <tr>
+                    <td>数字示波器</td>
+                    <td>1GHz</td>
+                    <td>8bit</td>
+                    <td>电路检测</td>
+                </tr>
+            </table>
+
+            <div class="experiment-step">
+                <div class="step-number">实验步骤</div>
+                <ol>
+                    <li>连接数字信号发生器与示波器</li>
+                    <li>设置不同采样参数观察波形变化</li>
+                    <li>记录信号失真临界值</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>把同一个系统的元素放在同一个框内</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            padding: 2rem;
+            background: #f0f2f5;
+        }
+
+        .header {
+            margin-bottom: 2rem;
+        }
+
+        .drag-tag {
+            display: inline-block;
+            padding: 8px 16px;
+            margin: 5px;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            cursor: move;
+            transition: all 0.3s ease;
+            border: 1px solid #e0e0e0;
+            user-select: none;
+        }
+
+        .drag-tag:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .grid-item {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            min-height: 200px;
+            border: 2px dashed #d0d0d0;
+            transition: all 0.3s ease;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            align-content: start;
+        }
+
+        .grid-item.hover {
+            border-color: #2196F3;
+            background: #f8faff;
+        }
+
+        .dropped-tag {
+            background: #e3f2fd;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border: 1px solid #90caf9;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 2rem;
+            font-size: 1.8em;
+        }
+    </style>
+</head>
+<body>
+    <h1>智能空间布局设计系统</h1>
+    
+    <div class="header">
+        <!-- 区域标签 -->
+        <div class="drag-tag">教室</div>
+        <div class="drag-tag">体育馆</div>
+        <div class="drag-tag">报告厅</div>
+        <div class="drag-tag">图书馆</div>
+        
+        <!-- 家居标签 -->
+        <div class="drag-tag">客厅</div>
+        <div class="drag-tag">厨房</div>
+        <div class="drag-tag">电路</div>
+        <div class="drag-tag">开关</div>
+        <div class="drag-tag">灯泡</div>
+        
+        <!-- 传感器标签 -->
+        <div class="drag-tag">湿度传感器</div>
+        <div class="drag-tag">控制板</div>
+        <div class="drag-tag">加湿器</div>
+    </div>
+
+    <div class="grid-container">
+        <div class="grid-item" data-max="4"></div>
+        <div class="grid-item" data-max="4"></div>
+        <div class="grid-item" data-max="4"></div>
+        <div class="grid-item" data-max="4"></div>
+    </div>
+
+    <script>
+        // 拖拽功能实现
+        document.querySelectorAll('.drag-tag').forEach(tag => {
+            tag.draggable = true;
+            
+            tag.addEventListener('dragstart', e => {
+                e.dataTransfer.setData('text/plain', e.target.textContent);
+                e.target.style.opacity = '0.5';
+            });
+
+            tag.addEventListener('dragend', e => {
+                e.target.style.opacity = '1';
+            });
+        });
+
+        document.querySelectorAll('.grid-item').forEach(zone => {
+            zone.addEventListener('dragover', e => {
+                e.preventDefault();
+                zone.classList.add('hover');
+            });
+
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('hover');
+            });
+
+            zone.addEventListener('drop', e => {
+                e.preventDefault();
+                zone.classList.remove('hover');
+                
+                // 检查最大容量
+                if (zone.children.length >= parseInt(zone.dataset.max)) {
+                    alert('该区域已满（最多4个标签）');
+                    return;
+                }
+
+                const text = e.dataTransfer.getData('text/plain');
+                const newTag = document.createElement('div');
+                newTag.className = 'dropped-tag';
+                newTag.textContent = text;
+                
+                // 添加删除功能
+                newTag.addEventListener('dblclick', () => {
+                    newTag.remove();
+                });
+
+                zone.appendChild(newTag);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>酒店WiFi连接向导</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* Custom scrollbar for webkit browsers */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Basic fade-in animation */
+        .fade-in {
+            animation: fadeInAnimation 0.5s ease-out forwards;
+            opacity: 0;
+        }
+        @keyframes fadeInAnimation {
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Card hover effect */
+        .custom-card {
+            transition: all 0.3s ease-in-out;
+        }
+        .custom-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1), 0 6px 6px rgba(0,0,0,0.08);
+        }
+        .dark .custom-card:hover {
+            box-shadow: 0 10px 20px rgba(255,255,255,0.05), 0 6px 6px rgba(255,255,255,0.03);
+        }
+
+        /* Button hover effect */
+        .custom-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .custom-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        /* Ensure body takes full height for footer positioning */
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+        body {
+            display: flex;
+            flex-direction: column;
+        }
+        main {
+            flex-grow: 1;
+        }
+
+    </style>
+    <script>
+        // Tailwind dark mode configuration
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            light: '#3B82F6', // blue-500
+                            DEFAULT: '#2563EB', // blue-600
+                            dark: '#1D4ED8'  // blue-700
+                        },
+                        secondary: {
+                            light: '#ECFDF5', // green-50
+                            DEFAULT: '#10B981', // green-500
+                            dark: '#047857'  // green-700
+                        },
+                        background: {
+                            light: '#F9FAFB', // gray-50
+                            dark: '#111827'   // gray-900
+                        },
+                        card: {
+                            light: '#FFFFFF',
+                            dark: '#1F2937' // gray-800
+                        },
+                        text: {
+                            light: '#1F2937', // gray-800
+                            dark: '#F3F4F6'   // gray-100
+                        },
+                        border: {
+                            light: '#E5E7EB', // gray-200
+                            dark: '#374151'   // gray-700
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark font-sans antialiased flex flex-col min-h-screen">
+
+    <!-- Header with Theme Toggle -->
+    <header class="py-4 px-6 shadow-md bg-card-light dark:bg-card-dark sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-primary-DEFAULT dark:text-primary-light">酒店WiFi连接向导</h1>
+            <button id="theme-toggle" class="p-2 rounded-md hover:bg-gray-200 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-DEFAULT">
+                <i class="fas fa-sun text-yellow-500 dark:hidden"></i>
+                <i class="fas fa-moon text-blue-300 hidden dark:inline"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-4 md:p-8 flex-grow w-full">
+        <div id="step-1-port-selection" class="fade-in space-y-6 max-w-2xl mx-auto">
+            <div class="bg-card-light dark:bg-card-dark p-6 rounded-xl shadow-lg custom-card">
+                <h2 class="text-2xl font-semibold mb-4 text-center text-primary-dark dark:text-primary-light"><i class="fas fa-ethernet mr-2"></i>步骤 1: 选择网络接口</h2>
+                <p class="text-center mb-6 text-gray-600 dark:text-gray-400">请将酒店提供的网线插入正确的路由器接口。通常，连接互联网需要插入 <strong class="text-primary-DEFAULT">WAN</strong> 口。</p>
+                <div class="flex flex-col sm:flex-row justify-around items-center space-y-4 sm:space-y-0 sm:space-x-4">
+                    <!-- WAN Port -->
+                    <div id="wan-port" class="port-option text-center p-6 border-2 border-transparent rounded-lg cursor-pointer hover:border-blue-500 dark:hover:border-blue-400 transition-all duration-300 ease-in-out bg-gray-100 dark:bg-gray-700 w-full sm:w-1/2 custom-card">
+                        <i class="fas fa-globe-asia fa-3x text-blue-500 dark:text-blue-400 mb-3"></i>
+                        <h3 class="text-xl font-medium mb-1">WAN 口</h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">连接到互联网</p>
+                    </div>
+                    <!-- LAN Port -->
+                    <div id="lan-port" class="port-option text-center p-6 border-2 border-transparent rounded-lg cursor-pointer hover:border-yellow-500 dark:hover:border-yellow-400 transition-all duration-300 ease-in-out bg-gray-100 dark:bg-gray-700 w-full sm:w-1/2 custom-card">
+                        <i class="fas fa-network-wired fa-3x text-yellow-500 dark:text-yellow-400 mb-3"></i>
+                        <h3 class="text-xl font-medium mb-1">LAN 口</h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">连接本地设备</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="step-2-wifi-selection" class="hidden fade-in space-y-6 max-w-2xl mx-auto">
+            <div class="bg-card-light dark:bg-card-dark p-6 rounded-xl shadow-lg custom-card">
+                <h2 class="text-2xl font-semibold mb-1 text-center text-primary-dark dark:text-primary-light"><i class="fas fa-wifi mr-2"></i>步骤 2: 连接WiFi网络</h2>
+                <p class="text-center mb-4 text-sm text-gray-500 dark:text-gray-400">网线已正确连接到WAN口。现在请选择一个无线网络进行连接。</p>
+                <p class="text-center mb-6 text-green-600 dark:text-green-400 font-semibold">
+                    <i class="fas fa-info-circle mr-1"></i>提示: 机房无线网为 <strong class="text-green-700 dark:text-green-300">TechZone-Secure</strong>, 密码为 <strong class="text-green-700 dark:text-green-300">ConnectMe123!</strong>
+                </p>
+                <div id="wifi-list" class="space-y-3 mb-6">
+                    <!-- WiFi networks will be populated here by JS -->
+                </div>
+                <div id="password-section" class="hidden space-y-3">
+                    <label for="wifi-password" class="block text-sm font-medium text-gray-700 dark:text-gray-300">输入 <strong id="selected-wifi-name"></strong> 的密码:</label>
+                    <input type="password" id="wifi-password" class="mt-1 block w-full px-3 py-2 bg-white dark:bg-gray-700 border border-border-light dark:border-border-dark rounded-md shadow-sm focus:outline-none focus:ring-primary-DEFAULT focus:border-primary-DEFAULT sm:text-sm" placeholder="请输入密码">
+                    <button id="connect-wifi-btn" class="w-full custom-btn bg-primary-DEFAULT hover:bg-primary-dark text-white font-semibold py-2 px-4 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-DEFAULT dark:focus:ring-offset-gray-800">
+                        <i class="fas fa-plug mr-2"></i>连接
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="status-message" class="mt-6 max-w-2xl mx-auto text-center"></div>
+    </main>
+
+    <footer class="py-6 bg-card-light dark:bg-card-dark text-center border-t border-border-light dark:border-border-dark">
+        <p class="text-sm text-gray-600 dark:text-gray-400">作者: 郑东旭</p>
+        <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">© 2024 酒店WiFi连接向导. 保留所有权利.</p>
+    </footer>
+
+    <script>
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const step1Div = document.getElementById('step-1-port-selection');
+        const step2Div = document.getElementById('step-2-wifi-selection');
+        const wanPortDiv = document.getElementById('wan-port');
+        const lanPortDiv = document.getElementById('lan-port');
+        const wifiListDiv = document.getElementById('wifi-list');
+        const passwordSectionDiv = document.getElementById('password-section');
+        const wifiPasswordInput = document.getElementById('wifi-password');
+        const connectWifiBtn = document.getElementById('connect-wifi-btn');
+        const statusMessageDiv = document.getElementById('status-message');
+        const selectedWifiNameSpan = document.getElementById('selected-wifi-name');
+
+        let selectedWifi = null;
+
+        const wifiNetworks = [
+            { ssid: 'TechZone-Secure', security: 'WPA2', password: 'ConnectMe123!', recommended: true },
+            { ssid: 'HotelGuest-WiFi', security: 'WPA2', password: 'guestpassword' },
+            { ssid: 'LobbyFreeConnect', security: 'Open', password: null },
+            { ssid: 'ConferenceRoom-5G', security: 'WPA2', password: 'conferencepass' }
+        ];
+
+        // Theme switcher logic
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+            if (document.documentElement.classList.contains('dark')) {
+                localStorage.setItem('theme', 'dark');
+            } else {
+                localStorage.setItem('theme', 'light');
+            }
+        });
+
+        function displayMessage(message, type = 'info') {
+            let bgColor, textColor, iconClass;
+            switch (type) {
+                case 'success':
+                    bgColor = 'bg-green-100 dark:bg-green-900';
+                    textColor = 'text-green-700 dark:text-green-300';
+                    iconClass = 'fas fa-check-circle';
+                    break;
+                case 'error':
+                    bgColor = 'bg-red-100 dark:bg-red-900';
+                    textColor = 'text-red-700 dark:text-red-300';
+                    iconClass = 'fas fa-times-circle';
+                    break;
+                case 'warning':
+                    bgColor = 'bg-yellow-100 dark:bg-yellow-900';
+                    textColor = 'text-yellow-700 dark:text-yellow-400';
+                    iconClass = 'fas fa-exclamation-triangle';
+                    break;
+                default:
+                    bgColor = 'bg-blue-100 dark:bg-blue-900';
+                    textColor = 'text-blue-700 dark:text-blue-300';
+                    iconClass = 'fas fa-info-circle';
+            }
+            statusMessageDiv.innerHTML = `
+                <div class="${bgColor} ${textColor} p-4 rounded-md shadow-md fade-in flex items-center justify-center space-x-2">
+                    <i class="${iconClass} text-xl"></i>
+                    <span>${message}</span>
+                </div>`;
+            statusMessageDiv.classList.remove('hidden');
+            // Auto-hide message after some time, except for final success
+            if (type !== 'success' || !message.includes('成功连接')) {
+                 setTimeout(() => {
+                    if (statusMessageDiv.innerHTML.includes(message)) { // Check if it's still the same message
+                        statusMessageDiv.classList.add('hidden');
+                        statusMessageDiv.innerHTML = '';
+                    }
+                }, 5000);
+            }
+        }
+
+        function showStep2() {
+            step1Div.classList.add('hidden');
+            step2Div.classList.remove('hidden');
+            step2Div.style.animationDelay = '0s'; // Reset animation delay if any
+            populateWifiList();
+        }
+
+        wanPortDiv.addEventListener('click', () => {
+            displayMessage('正确！网线已连接到WAN口，准备扫描WiFi。', 'success');
+            wanPortDiv.classList.add('border-green-500', 'dark:border-green-400', 'ring-2', 'ring-green-500');
+            lanPortDiv.classList.remove('border-red-500', 'dark:border-red-400', 'ring-2', 'ring-red-500');
+            setTimeout(showStep2, 1500);
+        });
+
+        lanPortDiv.addEventListener('click', () => {
+            displayMessage('选择错误。请将网线插入WAN口以连接互联网。', 'error');
+            lanPortDiv.classList.add('border-red-500', 'dark:border-red-400', 'ring-2', 'ring-red-500');
+            wanPortDiv.classList.remove('border-green-500', 'dark:border-green-400', 'ring-2', 'ring-green-500');
+            step2Div.classList.add('hidden');
+        });
+
+        function populateWifiList() {
+            wifiListDiv.innerHTML = '';
+            wifiNetworks.forEach((net, index) => {
+                const wifiItem = document.createElement('div');
+                wifiItem.className = 'wifi-item p-4 border border-border-light dark:border-border-dark rounded-lg flex justify-between items-center cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200 custom-card';
+                wifiItem.style.animationDelay = `${index * 0.1}s`;
+                wifiItem.classList.add('fade-in');
+                
+                let iconClass = 'fas fa-wifi';
+                let securityText = net.security;
+                if (net.security === 'Open') {
+                    iconClass = 'fas fa-unlock text-yellow-500';
+                    securityText = '开放网络';
+                } else {
+                    iconClass = 'fas fa-lock text-green-500';
+                }
+
+                wifiItem.innerHTML = `
+                    <div>
+                        <h4 class="font-semibold text-lg">${net.ssid} ${net.recommended ? '<span class="text-xs text-green-500">(推荐)</span>' : ''}</h4>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">安全类型: ${securityText}</p>
+                    </div>
+                    <i class="${iconClass}"></i>
+                `;
+                wifiItem.addEventListener('click', () => handleWifiSelection(net));
+                wifiListDiv.appendChild(wifiItem);
+            });
+        }
+
+        function handleWifiSelection(net) {
+            selectedWifi = net;
+            document.querySelectorAll('.wifi-item').forEach(item => {
+                item.classList.remove('bg-primary-light', 'dark:bg-primary-dark', 'text-white', 'dark:text-gray-900');
+                item.classList.remove('ring-2', 'ring-primary-DEFAULT');
+            });
+            // Highlight selected wifi
+            const items = Array.from(wifiListDiv.children);
+            const selectedIndex = wifiNetworks.findIndex(n => n.ssid === net.ssid);
+            if (selectedIndex !== -1 && items[selectedIndex]) {
+                items[selectedIndex].classList.add('bg-primary-light', 'dark:bg-primary-dark', 'text-white', 'dark:text-gray-900');
+                items[selectedIndex].classList.add('ring-2', 'ring-primary-DEFAULT');
+            }
+
+            selectedWifiNameSpan.textContent = net.ssid;
+            if (net.security === 'Open') {
+                passwordSectionDiv.classList.add('hidden');
+                displayMessage(`您选择了开放网络 ${net.ssid}。连接此网络可能不安全。`, 'warning');
+                // Simulate immediate connection for open networks
+                setTimeout(() => {
+                    if (selectedWifi && selectedWifi.ssid === net.ssid) { // Check if still selected
+                         displayMessage(`已连接到不安全的网络 ${net.ssid}。请注意网络安全。`, 'warning');
+                    }
+                }, 1500);
+            } else {
+                passwordSectionDiv.classList.remove('hidden');
+                wifiPasswordInput.value = '';
+                wifiPasswordInput.focus();
+                statusMessageDiv.innerHTML = ''; // Clear previous messages
+            }
+        }
+
+        connectWifiBtn.addEventListener('click', () => {
+            if (!selectedWifi) return;
+
+            const enteredPassword = wifiPasswordInput.value;
+            if (selectedWifi.ssid === 'TechZone-Secure' && enteredPassword === selectedWifi.password) {
+                displayMessage(`成功连接到 ${selectedWifi.ssid}! 您现在可以上网了。`, 'success');
+                passwordSectionDiv.classList.add('hidden');
+            } else if (selectedWifi.password && enteredPassword === selectedWifi.password) {
+                 displayMessage(`已连接到 ${selectedWifi.ssid}。这不是推荐的机房网络，但连接成功。`, 'info');
+                 passwordSectionDiv.classList.add('hidden');
+            } else if (selectedWifi.password && enteredPassword !== selectedWifi.password) {
+                displayMessage('密码错误，请重试。', 'error');
+                wifiPasswordInput.classList.add('border-red-500', 'dark:border-red-400');
+                setTimeout(() => wifiPasswordInput.classList.remove('border-red-500', 'dark:border-red-400'), 2000);
+                wifiPasswordInput.focus();
+                wifiPasswordInput.select();
+            } else {
+                 displayMessage('连接时发生未知错误。', 'error');
+            }
+        });
+
+        // Initial setup
+        statusMessageDiv.classList.add('hidden');
+        // Add fade-in to initially visible elements
+        document.querySelectorAll('.fade-in').forEach((el, index) => {
+            el.style.animationDelay = `${index * 0.15}s`;
+        });
+
+    </script>
+</body>
+</html>

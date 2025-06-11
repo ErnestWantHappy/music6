@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图像识别训练工具</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .upload-section, .train-section, .test-section {
+            margin-bottom: 20px;
+        }
+        .result {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        .image-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .image-container img {
+            margin-right: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>图像识别训练工具</h1>
+
+        <!-- 上传图片 -->
+        <div class="upload-section">
+            <h2>1. 上传训练图片</h2>
+            <input type="file" id="upload" accept="image/*" multiple>
+            <div id="image-preview"></div>
+        </div>
+
+        <!-- 训练模型 -->
+        <div class="train-section">
+            <h2>2. 训练模型</h2>
+            <button id="train-btn">开始训练</button>
+            <div id="training-status"></div>
+        </div>
+
+        <!-- 测试模型 -->
+        <div class="test-section">
+            <h2>3. 测试模型</h2>
+            <input type="file" id="test-upload" accept="image/*">
+            <button id="test-btn">测试图片</button>
+            <div id="test-result" class="result"></div>
+        </div>
+    </div>
+
+    <!-- 引入 TensorFlow.js -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.0.0/dist/tf.min.js"></script>
+    <script src="script.js"></script>
+
+    <script>
+        // 初始化变量
+        let model;
+        let trainingData = [];
+        let labels = [];
+        const classes = ["猫", "狗"]; // 定义分类类别
+        const IMAGE_SIZE = 64; // 图片大小
+        
+        // 加载上传的图片
+        document.getElementById('upload').addEventListener('change', function (event) {
+            const files = event.target.files;
+            const preview = document.getElementById('image-preview');
+            preview.innerHTML = '';
+        
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const reader = new FileReader();
+        
+                reader.onload = function (e) {
+                    // 创建图片容器
+                    const container = document.createElement('div');
+                    container.className = 'image-container';
+        
+                    // 显示图片
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.width = 100;
+                    container.appendChild(img);
+        
+                    // 添加类别选择下拉菜单
+                    const select = document.createElement('select');
+                    classes.forEach((cls, index) => {
+                        const option = document.createElement('option');
+                        option.value = index;
+                        option.textContent = cls;
+                        select.appendChild(option);
+                    });
+                    container.appendChild(select);
+        
+                    // 将图片和类别信息存储
+                    const image = new Image();
+                    image.src = e.target.result;
+                    image.onload = () => {
+                        const tensor = tf.browser.fromPixels(image)
+                            .resizeNearestNeighbor([IMAGE_SIZE, IMAGE_SIZE])
+                            .toFloat()
+                            .div(255);
+                        trainingData.push({ tensor, select }); // 存储图片和对应的下拉菜单
+                    };
+        
+                    preview.appendChild(container);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // 训练模型
+        document.getElementById('train-btn').addEventListener('click', async function () {
+            if (trainingData.length === 0) {
+                alert("请先上传训练图片！");
+                return;
+            }
+        
+            const status = document.getElementById('training-status');
+            status.innerHTML = "训练中...";
+        
+            // 定义模型
+            model = tf.sequential();
+            model.add(tf.layers.conv2d({
+                inputShape: [IMAGE_SIZE, IMAGE_SIZE, 3],
+                filters: 32,
+                kernelSize: 3,
+                activation: 'relu'
+            }));
+            model.add(tf.layers.maxPooling2d({ poolSize: 2, strides: 2 }));
+            model.add(tf.layers.conv2d({
+                filters: 64,
+                kernelSize: 3,
+                activation: 'relu'
+            }));
+            model.add(tf.layers.maxPooling2d({ poolSize: 2, strides: 2 }));
+            model.add(tf.layers.flatten());
+            model.add(tf.layers.dense({ units: 128, activation: 'relu' }));
+            model.add(tf.layers.dense({ units: classes.length, activation: 'softmax' }));
+        
+            // 编译模型
+            model.compile({
+                optimizer: 'adam',
+                loss: 'sparseCategoricalCrossentropy',
+                metrics: ['accuracy']
+            });
+        
+            // 准备数据
+            const xs = tf.stack(trainingData.map(item => item.tensor));
+            const ys = tf.tensor1d(trainingData.map(item => item.select.value), 'int32');
+        
+            // 训练模型
+            await model.fit(xs, ys, {
+                epochs: 20, // 增加训练轮数
+                batchSize: 8,
+                callbacks: {
+                    onEpochEnd: (epoch, logs) => {
+                        status.innerHTML = `训练进度：第 ${epoch + 1} 轮，准确率：${logs.acc.toFixed(2)}`;
+                    }
+                }
+            });
+        
+            status.innerHTML = "训练完成！";
+        });
+        
+        // 测试模型
+        document.getElementById('test-btn').addEventListener('click', async function () {
+            const file = document.getElementById('test-upload').files[0];
+            if (!file || !model) {
+                alert("请先上传测试图片并训练模型！");
+                return;
+            }
+        
+            const reader = new FileReader();
+            reader.onload = async function (e) {
+                const image = new Image();
+                image.src = e.target.result;
+                image.onload = async () => {
+                    const tensor = tf.browser.fromPixels(image)
+                        .resizeNearestNeighbor([IMAGE_SIZE, IMAGE_SIZE])
+                        .toFloat()
+                        .div(255)
+                        .expandDims();
+                    const prediction = await model.predict(tensor);
+                    const result = prediction.argMax(1).dataSync()[0];
+                    document.getElementById('test-result').innerHTML = `识别结果：${classes[result]}`;
+                };
+            };
+            reader.readAsDataURL(file);
+        });
+    </script>
+</body>
+
+</html>

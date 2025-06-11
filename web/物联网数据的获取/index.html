@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>物联网数据的获取 - 教学辅助网页</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>物联网数据的获取</h1>
+        <nav>
+            <button onclick="showSection('intro')">任务引入</button>
+            <button onclick="showSection('sensor')">数据采集</button>
+            <button onclick="showSection('transmit')">数据传输</button>
+            <button onclick="showSection('practice')">实操模拟</button>
+            <button onclick="showSection('result')">成果展示</button>
+        </nav>
+    </header>
+    <main>
+        <section id="intro">
+            <h2>任务引入</h2>
+            <p>欢迎来到物联网数据的获取课堂！你能想到哪些生活中的智能设备？它们的数据是如何被获取和传输的呢？让我们一起探索吧！</p>
+        </section>
+        <section id="sensor" style="display:none;">
+            <h2>数据采集互动区</h2>
+            <button id="start-game-btn" onclick="startSensorGame()">开始选择传感器小游戏</button>
+            <div id="sensor-game-area" style="margin:20px 0;"></div>
+            <div class="sensor-list">
+                <div class="sensor" onclick="chooseSensor('温度传感器')">🌡️ 温度</div>
+                <div class="sensor" onclick="chooseSensor('湿度传感器')">💧 湿度</div>
+                <div class="sensor" onclick="chooseSensor('光照传感器')">💡 光照</div>
+                <div class="sensor" onclick="chooseSensor('定位模块')">📍 定位</div>
+            </div>
+            <div id="sensor-info"></div>
+            <div id="sensor-game-feedback" style="margin-top:15px;font-weight:bold;"></div>
+        </section>
+        <section id="transmit" style="display:none;">
+            <h2>数据传输可视化区</h2>
+            <img src="transmit_flow.png" alt="数据传输流程图" style="width:80%;">
+            <p>点击流程图各环节，了解数据如何从传感器传到服务器。</p>
+        </section>
+        <section id="practice" style="display:none;">
+            <h2>实操模拟区</h2>
+            <p>尝试修改下方代码，模拟采集温度数据并通过MQTT上传：</p>
+            <textarea id="code-area" rows="10" cols="60">// 这里是Mind+代码片段示例</textarea>
+            <button onclick="runSimulation()">运行模拟</button>
+            <div id="simulation-result"></div>
+        </section>
+        <section id="result" style="display:none;">
+            <h2>成果展示与交流区</h2>
+            <div id="group-results">
+                <!-- 各组实验结果展示 -->
+            </div>
+        </section>
+    </main>
+    <script src="main.js"></script>
+</body>
+</html>

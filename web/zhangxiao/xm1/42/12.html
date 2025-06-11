@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据可视化实验平台</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        
+        .experiment-header {
+            text-align: center;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            background-color: #4e73df;
+            color: white;
+            border-radius: 0.5rem;
+        }
+        
+        .experiment-header h1 {
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .card {
+            border-radius: 0.5rem;
+            box-shadow: 0 0.15rem 0.5rem rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+            border: none;
+        }
+        
+        .card-header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #e3e6f0;
+            font-weight: 600;
+        }
+        
+        .file-upload-area {
+            padding: 1.5rem;
+            border: 2px dashed #dee2e6;
+            border-radius: 0.5rem;
+            text-align: center;
+            background-color: #f8f9fa;
+            transition: all 0.3s;
+        }
+        
+        .file-upload-area:hover {
+            border-color: #4e73df;
+            background-color: #f0f7ff;
+        }
+        
+        #dataTable {
+            font-size: 0.9rem;
+        }
+        
+        #chartContainer {
+            position: relative;
+            width: 100%;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .btn {
+            font-weight: 600;
+            padding: 0.5rem 1.5rem;
+        }
+        
+        #analysisText {
+            background-color: #f8f9fa;
+            border: 1px solid #e3e6f0;
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .experiment-header {
+                padding: 1.5rem 0;
+            }
+            
+            .card {
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- 实验标题区 -->
+        <header class="experiment-header">
+            <h1>数据可视化实验</h1>
+            <p class="subtitle">探索数据背后的故事</p>
+        </header>
+        
+        <!-- 实验控制区 -->
+        <section class="control-panel">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>数据上传</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="file-upload-area">
+                                <input type="file" id="dataFile" accept=".csv,.json,.xlsx">
+                                <button id="uploadBtn" class="btn btn-primary">上传数据</button>
+                                <div class="file-info mt-2" id="fileInfo"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>可视化设置</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label for="chartType">图表类型</label>
+                                <select id="chartType" class="form-select">
+                                    <option value="bar">柱状图</option>
+                                    <option value="line">折线图</option>
+                                    <option value="pie">饼图</option>
+                                    <option value="scatter">散点图</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group mt-3">
+                                <label for="xAxis">X轴数据</label>
+                                <select id="xAxis" class="form-select" disabled></select>
+                            </div>
+                            
+                            <div class="form-group mt-3">
+                                <label for="yAxis">Y轴数据</label>
+                                <select id="yAxis" class="form-select" disabled></select>
+                            </div>
+                            
+                            <button id="generateBtn" class="btn btn-success mt-3" disabled>生成可视化</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 数据展示区 -->
+        <section class="data-display">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>原始数据预览</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped" id="dataTable">
+                                    <thead></thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>可视化结果</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="chartContainer" style="height: 400px;">
+                                <canvas id="dataChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 实验分析区 -->
+        <section class="analysis-section mt-4">
+            <div class="card">
+                <div class="card-header">
+                    <h3>实验分析与结论</h3>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="analysisText">记录你的观察与分析</label>
+                        <textarea id="analysisText" class="form-control" rows="4"></textarea>
+                    </div>
+                    <button id="saveBtn" class="btn btn-info mt-3">保存实验记录</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script>
+            // 确保Chart对象可用
+        if (typeof Chart === 'undefined') {
+            alert('Chart.js库加载失败，请检查网络连接');
+        } else {
+            console.log('Chart.js已正确加载');
+        }
+
+        // 全局变量
+        let rawData = [];
+        let chart = null;
+
+        // DOM元素
+        const elements = {
+            dataFile: document.getElementById('dataFile'),
+            uploadBtn: document.getElementById('uploadBtn'),
+            fileInfo: document.getElementById('fileInfo'),
+            chartType: document.getElementById('chartType'),
+            xAxis: document.getElementById('xAxis'),
+            yAxis: document.getElementById('yAxis'),
+            generateBtn: document.getElementById('generateBtn'),
+            dataTable: document.getElementById('dataTable'),
+            chartCanvas: document.getElementById('dataChart'),
+            analysisText: document.getElementById('analysisText'),
+            saveBtn: document.getElementById('saveBtn')
+        };
+
+        // 初始化事件监听
+        function initEventListeners() {
+            elements.uploadBtn.addEventListener('click', handleFileUpload);
+            elements.generateBtn.addEventListener('click', generateChart);
+            elements.saveBtn.addEventListener('click', saveExperiment);
+        }
+
+ 
+
+        // 处理文件上传
+        function handleFileUpload() {
+            const file = elements.dataFile.files[0];
+            if (!file) {
+                alert('请先选择文件');
+                return;
+            }
+
+            elements.fileInfo.innerHTML = `正在处理: ${file.name}`;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    // 根据文件类型处理数据
+                    if (file.name.endsWith('.csv')) {
+                        processCSVData(e.target.result);
+                    } else if (file.name.endsWith('.json')) {
+                        processJSONData(e.target.result);
+                    } else if (file.name.endsWith('.xlsx')) {
+                        processExcelData(e.target.result);
+                    } else {
+                        throw new Error('不支持的文件格式');
+                    }
+                } catch (error) {
+                    showError(error.message);
+                }
+            };
+            
+            if (file.name.endsWith('.xlsx')) {
+                reader.readAsArrayBuffer(file);
+            } else {
+                reader.readAsText(file);
+            }
+        }
+
+        // 处理CSV数据
+        function processCSVData(csvString) {
+            const lines = csvString.split('\n');
+            if (lines.length < 2) {
+                throw new Error('CSV文件至少需要包含标题行和数据行');
+            }
+            
+            const headers = lines[0].split(',').map(h => h.trim());
+            rawData = [];
+            
+            for (let i = 1; i < lines.length; i++) {
+                if (lines[i].trim() === '') continue;
+                
+                const values = lines[i].split(',');
+                const row = {};
+                
+                headers.forEach((header, index) => {
+                    row[header] = values[index] ? values[index].trim() : '';
+                });
+                
+                rawData.push(row);
+            }
+            
+            updateUIAfterDataLoad(headers);
+        }
+
+        // 处理JSON数据
+        function processJSONData(jsonString) {
+            try {
+                rawData = JSON.parse(jsonString);
+                if (!Array.isArray(rawData)) {
+                    throw new Error('JSON数据应该是一个数组');
+                }
+                
+                if (rawData.length === 0) {
+                    throw new Error('JSON数据为空');
+                }
+                
+                const headers = Object.keys(rawData[0]);
+                updateUIAfterDataLoad(headers);
+            } catch (error) {
+                throw new Error('无效的JSON格式: ' + error.message);
+            }
+        }
+
+        // 处理Excel数据
+        function processExcelData(arrayBuffer) {
+            try {
+                const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+                const firstSheetName = workbook.SheetNames[0];
+                const worksheet = workbook.Sheets[firstSheetName];
+                const jsonData = XLSX.utils.sheet_to_json(worksheet);
+                
+                if (jsonData.length === 0) {
+                    throw new Error('Excel工作表为空');
+                }
+                
+                rawData = jsonData;
+                const headers = Object.keys(rawData[0]);
+                updateUIAfterDataLoad(headers);
+            } catch (error) {
+                throw new Error('Excel处理错误: ' + error.message);
+            }
+        }
+
+        // 数据加载后更新UI
+        function updateUIAfterDataLoad(headers) {
+            // 更新文件信息
+            elements.fileInfo.innerHTML = `
+                <strong>已加载数据:</strong> ${rawData.length} 行 × ${headers.length} 列
+                <br><small>列名: ${headers.join(', ')}</small>
+            `;
+            
+            // 更新数据表
+            updateDataTable(headers);
+            
+            // 更新轴选择器
+            updateAxisSelectors(headers);
+            
+            // 启用生成按钮
+            elements.generateBtn.disabled = false;
+        }
+
+        // 更新数据表格
+        function updateDataTable(headers) {
+            const thead = elements.dataTable.querySelector('thead');
+            const tbody = elements.dataTable.querySelector('tbody');
+            
+            // 清空表格
+            thead.innerHTML = '';
+            tbody.innerHTML = '';
+            
+            // 创建表头
+            const headerRow = document.createElement('tr');
+            headers.forEach(header => {
+                const th = document.createElement('th');
+                th.textContent = header;
+                headerRow.appendChild(th);
+            });
+            thead.appendChild(headerRow);
+            
+            // 添加数据行（最多显示20行）
+            const displayRows = Math.min(rawData.length, 20);
+            for (let i = 0; i < displayRows; i++) {
+                const row = document.createElement('tr');
+                headers.forEach(header => {
+                    const td = document.createElement('td');
+                    td.textContent = rawData[i][header] || '';
+                    row.appendChild(td);
+                });
+                tbody.appendChild(row);
+            }
+            
+            if (rawData.length > 20) {
+                const infoRow = document.createElement('tr');
+                const infoCell = document.createElement('td');
+                infoCell.colSpan = headers.length;
+                infoCell.textContent = `... 只显示前20行，共${rawData.length}行`;
+                infoCell.style.textAlign = 'center';
+                infoCell.style.fontStyle = 'italic';
+                infoRow.appendChild(infoCell);
+                tbody.appendChild(infoRow);
+            }
+        }
+
+        // 更新轴选择器
+        function updateAxisSelectors(headers) {
+            elements.xAxis.innerHTML = '';
+            elements.yAxis.innerHTML = '';
+            
+            // 添加默认选项
+            const defaultOption = document.createElement('option');
+            defaultOption.value = '';
+            defaultOption.textContent = '-- 选择列 --';
+            defaultOption.selected = true;
+            defaultOption.disabled = true;
+            
+            elements.xAxis.appendChild(defaultOption.cloneNode(true));
+            elements.yAxis.appendChild(defaultOption.cloneNode(true));
+            
+            // 添加数据列选项
+            headers.forEach(header => {
+                const optionX = document.createElement('option');
+                optionX.value = header;
+                optionX.textContent = header;
+                elements.xAxis.appendChild(optionX);
+                
+                const optionY = document.createElement('option');
+                optionY.value = header;
+                optionY.textContent = header;
+                elements.yAxis.appendChild(optionY);
+            });
+            
+            // 启用选择器
+            elements.xAxis.disabled = false;
+            elements.yAxis.disabled = false;
+        }
+
+              // 生成图表函数 - 更新后的版本
+        function generateChart() {
+            const chartType = elements.chartType.value;
+            const xAxis = elements.xAxis.value;
+            const yAxis = elements.yAxis.value;
+            
+            if (!xAxis || !yAxis) {
+                showError('请选择X轴和Y轴数据');
+                return;
+            }
+            
+            try {
+                // 准备图表数据
+                const labels = rawData.map(item => item[xAxis]);
+                const data = rawData.map(item => {
+                    const value = parseFloat(item[yAxis]);
+                    return isNaN(value) ? 0 : value;
+                });
+                
+                // 销毁旧图表
+                if (chart) {
+                    chart.destroy();
+                }
+                
+                // 获取canvas上下文
+                const ctx = elements.chartCanvas.getContext('2d');
+                if (!ctx) {
+                    throw new Error('无法获取canvas绘图上下文');
+                }
+                
+                // 创建新图表配置
+                const config = {
+                    type: chartType,
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: yAxis,
+                            data: data,
+                            backgroundColor: getChartColors(chartType, data.length),
+                            borderColor: '#4e73df',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: `${yAxis} 随 ${xAxis} 的变化`,
+                                font: {
+                                    size: 16
+                                }
+                            },
+                            legend: {
+                                position: 'top',
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                };
+                
+                // 创建图表
+                chart = new Chart(ctx, config);
+                
+            } catch (error) {
+                console.error('图表生成错误详情:', error);
+                showError('生成图表时出错: ' + error.message);
+            }
+        }
+
+        // 获取图表颜色
+        function getChartColors(chartType, count) {
+            if (chartType === 'pie' || chartType === 'doughnut') {
+                return [
+                    '#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', 
+                    '#e74a3b', '#858796', '#5a5c69', '#3a3b45'
+                ].slice(0, count);
+            } else {
+                return '#4e73df';
+            }
+        }
+
+        // 保存实验记录
+        function saveExperiment() {
+            const analysis = elements.analysisText.value.trim();
+            if (!analysis) {
+                showError('请填写实验分析');
+                return;
+            }
+            
+            // 创建实验记录对象
+            const experimentRecord = {
+                date: new Date().toLocaleString(),
+                dataFile: elements.dataFile.files[0]?.name || '无文件',
+                chartType: elements.chartType.options[elements.chartType.selectedIndex].text,
+                xAxis: elements.xAxis.value,
+                yAxis: elements.yAxis.value,
+                analysis: analysis,
+                dataPreview: rawData.slice(0, 5) // 保存前5行数据作为预览
+            };
+            
+            // 在实际应用中，这里应该将记录保存到数据库或服务器
+            console.log('实验记录已保存:', experimentRecord);
+            
+            alert('实验记录已保存！');
+            elements.analysisText.value = '';
+        }
+
+        // 显示错误信息
+        function showError(message) {
+            alert('错误: ' + message);
+        }
+
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', function() {
+            initEventListeners();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <title>CSS 选择器示例</title>
+    <!-- <link href="index.css" rel="stylesheet"> -->
+    <style >
+      div {
+        border: 1px solid black;
+      }
+      .header {
+        background-color: black;
+        width: 500px;
+        height: 500px;
+      }
+      .header .a {
+        color: #ffffff;
+        width: 200px;
+        height: 200px;
+      }
+      .header .b {
+        font-size: 20px;
+        width: 200px;
+        height: 200px;
+        color: yellow;
+      }
+      .tittle{
+        margin: 20px;
+        text-align: center;
+        font-size: 30px;
+        
+      }
+      .tittle .son{
+        /* font-size: 30px; */
+      }
+      .tittle .son2{
+        /* font-size: 50px; */
+        
+      }
+      .tittle .son3{
+        font-size: 80px;
+        
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div class="a">headerbbbbbb</div>
+      <div class="b">headerbbbbbbbbb</div>
+    </div>
+    <div class="a">aaaaaaa</div>
+    <div class="b">bbbbbbbbb</div>
+    <div class="tittle">
+      <div class="son">走进人工智能杀杀杀</div>
+      <div class="son2">走进人工智能</div>
+      <div class="son3">走进人工智能饿的的vCDC的</div>
+    </div>
+  </body>
+</html>

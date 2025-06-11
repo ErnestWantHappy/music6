@@ -1,0 +1,5 @@
+替换backend文件夹下三个表格的学生姓名和班级
+启动main.py（需要下载python和相关依赖，使用pip install 下载）
+打开前端网页即可使用
+
+上传服务器需要修改index.html的localhost为服务器ip地址

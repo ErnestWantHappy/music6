@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>练习2: 距离计算</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1a2035; /* 深蓝色背景，参考第一张图 */
+            color: #e0e0e0; /* 浅色文字 */
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            width: 100%;
+            max-width: 900px;
+            text-align: left;
+            margin-bottom: 20px;
+            padding-left: 10px;
+        }
+
+        .header h1 {
+            color: #ffffff;
+            font-size: 24px;
+            margin: 0;
+        }
+
+        .container {
+            background-color: #2a3045; /* 内容区域稍浅的背景 */
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .instruction {
+            font-size: 16px;
+            color: #c0c0c0;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            background-color: #343a50;
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .exercise-area {
+            display: flex;
+            flex-wrap: wrap; /* 允许换行 */
+            gap: 20px;
+        }
+
+        .chart-area {
+            flex: 1 1 50%; /* 占据一半空间，允许缩小 */
+            min-width: 300px; /* 最小宽度 */
+        }
+
+        .chart-area img {
+            width: 100%;
+            height: auto;
+            border-radius: 5px;
+            background-color: #ffffff; /* 图片可能有透明背景，加个白色底 */
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        .questions-options-area {
+            flex: 1 1 45%; /* 占据另一半稍小的空间 */
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .question {
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .dropzone {
+            display: inline-block;
+            width: 80px;
+            height: 30px;
+            border: 2px dashed #569cd6; /* 虚线边框 */
+            background-color: #1e2438;
+            color: #ffffff;
+            text-align: center;
+            line-height: 30px;
+            border-radius: 4px;
+            margin: 0 5px;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+            vertical-align: middle; /* 垂直居中对齐 */
+            font-weight: bold;
+            min-width: 60px; /* 保证有一定宽度 */
+        }
+
+        .dropzone.over {
+            background-color: #3a4055;
+            border-color: #70b8f0;
+        }
+
+        .options-container {
+            display: flex;
+            flex-wrap: wrap; /* 允许选项换行 */
+            gap: 10px;
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #343a50;
+            border-radius: 5px;
+        }
+
+        .draggable {
+            padding: 8px 15px;
+            background-color: #e75480; /* 粉红色选项背景，类似图片 */
+            color: #ffffff;
+            border: 1px solid #d04070;
+            border-radius: 5px;
+            cursor: grab;
+            text-align: center;
+            font-weight: bold;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+            user-select: none; /* 防止拖动时选中文本 */
+        }
+
+        .draggable:hover {
+            background-color: #f06f96;
+        }
+
+        .draggable:active {
+            cursor: grabbing;
+            transform: scale(1.05);
+            opacity: 0.8;
+        }
+
+        .submit-button {
+            background-color: #007bff; /* 蓝色按钮，参考第一张图 */
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            border-radius: 8px; /* 圆角 */
+            cursor: pointer;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+            margin-top: 25px;
+            font-weight: bold;
+        }
+
+        .submit-button:hover {
+            background-color: #0056b3;
+            box-shadow: 0 2px 8px rgba(0, 123, 255, 0.5);
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-size: 15px;
+            text-align: center;
+            display: none; /* 初始隐藏 */
+        }
+
+        .feedback.success {
+            background-color: #28a745; /* 绿色表示成功 */
+            color: white;
+            display: block;
+        }
+
+        .feedback.error {
+            background-color: #dc3545; /* 红色表示错误 */
+            color: white;
+            display: block;
+        }
+
+        .feedback-icon {
+            margin-right: 8px;
+            font-weight: bold;
+        }
+
+        /* 用于已被拖动的选项的样式 */
+        .draggable.used {
+            opacity: 0.5;
+            cursor: default;
+            background-color: #777;
+        }
+
+        @media (max-width: 768px) {
+            .exercise-area {
+                flex-direction: column;
+            }
+            .chart-area, .questions-options-area {
+                flex-basis: auto; /* 恢复自动宽度 */
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>机器学习中的人工智能</h1>
+    </div>
+
+    <div class="container">
+        <h2>练习2: 距离计算</h2>
+        <p class="instruction">请计算“待测水果”和“1号橙子”之间的距离，根据计算方式的不同，拖动下面的字母框填充到对应的下划线处。</p>
+
+        <div class="exercise-area">
+            <div class="chart-area">
+                <img src="lianxi2.png" alt="距离计算图表">
+            </div>
+            <div class="questions-options-area">
+                <div class="question">
+                    <p>① 欧式距离：直线距离，就像用尺子直接量两点的距离，可以用字母
+                        <span class="dropzone" id="dropzone1" data-question="1"></span>
+                        表示。 <span id="feedback-icon1"></span>
+                    </p>
+                </div>
+                <div class="question">
+                    <p>② 曼哈顿距离：马路距离，像在城市里只能沿着马路走，可以用字母
+                        <span class="dropzone" id="dropzone2" data-question="2"></span>
+                        表示。 <span id="feedback-icon2"></span>
+                    </p>
+                </div>
+
+                <p style="font-weight: bold; margin-bottom: 5px;">可拖动选项:</p>
+                <div class="options-container">
+                    <div class="draggable" draggable="true" id="opt_a">a</div>
+                    <div class="draggable" draggable="true" id="opt_b">b</div>
+                    <div class="draggable" draggable="true" id="opt_c">c</div>
+                    <div class="draggable" draggable="true" id="opt_aplusb">a+b</div>
+                    <div class="draggable" draggable="true" id="opt_aplusc">a+c</div>
+                    <div class="draggable" draggable="true" id="opt_bplusc">b+c</div>
+                </div>
+            </div>
+        </div>
+
+        <button class="submit-button" id="submitBtn">提交答案</button>
+        <div class="feedback" id="feedbackArea"></div>
+    </div>
+
+    <script>
+        const draggables = document.querySelectorAll('.draggable');
+        const dropzones = document.querySelectorAll('.dropzone');
+        const submitBtn = document.getElementById('submitBtn');
+        const feedbackArea = document.getElementById('feedbackArea');
+        const feedbackIcon1 = document.getElementById('feedback-icon1');
+        const feedbackIcon2 = document.getElementById('feedback-icon2');
+
+        let draggedItem = null;
+        // To store which item is in which dropzone {dropzoneId: draggableId}
+        let droppedItems = {};
+        // To store original text of dropzones if we allow items to be dragged out
+        const originalDropzoneTexts = {};
+        dropzones.forEach(zone => {
+            originalDropzoneTexts[zone.id] = zone.textContent;
+        });
+
+
+        draggables.forEach(draggable => {
+            draggable.addEventListener('dragstart', (e) => {
+                if (draggable.classList.contains('used')) {
+                    e.preventDefault(); // Prevent dragging if already used in another dropzone
+                    return;
+                }
+                draggedItem = draggable;
+                e.dataTransfer.setData('text/plain', draggable.id);
+                setTimeout(() => {
+                    // draggable.style.display = 'none'; // Or style it as being dragged
+                }, 0);
+            });
+
+            draggable.addEventListener('dragend', () => {
+                // setTimeout(() => {
+                //     draggable.style.display = 'block'; // Restore visibility if it was hidden
+                //     draggedItem = null;
+                // }, 0);
+                 draggedItem = null;
+            });
+        });
+
+        dropzones.forEach(dropzone => {
+            dropzone.addEventListener('dragover', (e) => {
+                e.preventDefault(); // Necessary to allow dropping
+                dropzone.classList.add('over');
+            });
+
+            dropzone.addEventListener('dragleave', () => {
+                dropzone.classList.remove('over');
+            });
+
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('over');
+                const draggedId = e.dataTransfer.getData('text/plain');
+                const currentDraggable = document.getElementById(draggedId);
+
+                if (!currentDraggable) return;
+
+                // If this dropzone already has an item, make that item available again
+                const previousItemIdInZone = Object.keys(droppedItems).find(key => droppedItems[key] === dropzone.id && key !== draggedId);
+                if (droppedItems[dropzone.id]) {
+                    const oldItem = document.getElementById(droppedItems[dropzone.id]);
+                    if (oldItem) {
+                        oldItem.classList.remove('used');
+                        oldItem.style.display = 'inline-block'; // Make it visible again in options
+                    }
+                }
+
+
+                // If the dragged item was in another dropzone, clear that dropzone
+                for (const dzId in droppedItems) {
+                    if (droppedItems[dzId] === draggedId && dzId !== dropzone.id) {
+                        const otherZone = document.getElementById(dzId);
+                        if(otherZone) otherZone.textContent = originalDropzoneTexts[dzId] || ''; // Reset old dropzone
+                        delete droppedItems[dzId];
+                    }
+                }
+
+
+                dropzone.textContent = currentDraggable.textContent; // Set text of dropzone
+                droppedItems[dropzone.id] = draggedId; // Store which item is in this dropzone
+
+                // Mark other draggables with the same text as 'used' if they are not this one
+                // and unmark if this item is moved from another dropzone
+                draggables.forEach(d => {
+                    if (d.id === draggedId) {
+                         d.classList.add('used');
+                         // d.style.display = 'none'; // Hide from options
+                    }
+                });
+
+                // Unmark any item that was previously in this dropzone
+                // This logic is a bit tricky if items can be swapped.
+                // The current simple approach: one item per draggable ID.
+                // If `currentDraggable` was moved from another dropzone, it's already handled.
+
+                clearFeedback();
+            });
+        });
+
+        function clearFeedback() {
+            feedbackArea.textContent = '';
+            feedbackArea.className = 'feedback';
+            feedbackIcon1.textContent = '';
+            feedbackIcon2.textContent = '';
+            dropzones.forEach(dz => {
+                dz.style.borderColor = '#569cd6'; // Reset border color
+            });
+        }
+
+        submitBtn.addEventListener('click', () => {
+            clearFeedback();
+
+            const answer1 = droppedItems['dropzone1'] ? document.getElementById(droppedItems['dropzone1']).textContent : '';
+            const answer2 = droppedItems['dropzone2'] ? document.getElementById(droppedItems['dropzone2']).textContent : '';
+
+            let correctCount = 0;
+            let totalQuestions = 2;
+
+            // Check answer 1 (Euclidean)
+            if (answer1 === 'c') {
+                correctCount++;
+                document.getElementById('dropzone1').style.borderColor = '#28a745'; // Green border
+                feedbackIcon1.textContent = '✔️';
+                feedbackIcon1.style.color = '#28a745';
+            } else {
+                document.getElementById('dropzone1').style.borderColor = '#dc3545'; // Red border
+                feedbackIcon1.textContent = '❌';
+                feedbackIcon1.style.color = '#dc3545';
+            }
+
+            // Check answer 2 (Manhattan)
+            if (answer2 === 'a+b') {
+                correctCount++;
+                document.getElementById('dropzone2').style.borderColor = '#28a745';
+                feedbackIcon2.textContent = '✔️';
+                feedbackIcon2.style.color = '#28a745';
+            } else {
+                document.getElementById('dropzone2').style.borderColor = '#dc3545';
+                feedbackIcon2.textContent = '❌';
+                feedbackIcon2.style.color = '#dc3545';
+            }
+
+            if (correctCount === totalQuestions) {
+                feedbackArea.textContent = '太棒了! 所有答案都正确！';
+                feedbackArea.className = 'feedback success';
+            } else if (correctCount > 0) {
+                feedbackArea.textContent = `部分正确。你答对了 ${correctCount} 道题中的 ${totalQuestions} 道。请检查红色标记的答案。`;
+                feedbackArea.className = 'feedback error'; // Or a 'partial' class
+            } else {
+                 feedbackArea.textContent = '哦哦，答案都不正确。请再试一次！';
+                feedbackArea.className = 'feedback error';
+            }
+
+            if(!answer1 && !answer2) {
+                feedbackArea.textContent = '请拖动选项到下划线处再提交。';
+                feedbackArea.className = 'feedback error';
+                feedbackIcon1.textContent = '';
+                feedbackIcon2.textContent = '';
+            } else if (!answer1) {
+                 feedbackArea.textContent = '请完成欧式距离的填空。';
+                 feedbackIcon1.textContent = '';
+            } else if (!answer2) {
+                feedbackArea.textContent = '请完成曼哈顿距离的填空。';
+                feedbackIcon2.textContent = '';
+            }
+        });
+    </script>
+</body>
+</html>

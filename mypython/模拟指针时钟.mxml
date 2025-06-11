@@ -1,0 +1,75 @@
+<!--mPythonType:0-->
+<xml xmlns="https://developers.google.com/blockly/xml">
+  <block type="mpython_main" id="pgs`K/PX6~z.N0ij}b[X" x="-191" y="-218">
+    <next>
+      <block type="mpython3_init_wifi" id="%%1aeUH6ut9$zK.KpS;K">
+        <field name="ssid">xixi</field>
+        <field name="password">12345678</field>
+        <next>
+          <block type="mpython3_ntptime_settime" id="JYX.[Uj[9fwhhcPKg:s`">
+            <field name="timezone">8</field>
+            <value name="server">
+              <block type="mpython_ntp_server" id="oF-GUE)Y,|BR5b]YO;Q)">
+                <field name="SERVER">"time.windows.com"</field>
+              </block>
+            </value>
+            <next>
+              <block type="mpython_def_clock" id="uhTkN$e?P;HKS!fLsY~w">
+                <field name="clock_name">my_clock</field>
+                <value name="x">
+                  <shadow type="math_number" id="an~sP-L_)p4j.|XPU?6U">
+                    <field name="NUM">64</field>
+                  </shadow>
+                </value>
+                <value name="y">
+                  <shadow type="math_number" id="V4Q*q^SE,V~B0!C!MMP6">
+                    <field name="NUM">32</field>
+                  </shadow>
+                </value>
+                <value name="radius">
+                  <shadow type="math_number" id="uA@OjmMqmZ.9?u7Q$V@U">
+                    <field name="NUM">30</field>
+                  </shadow>
+                </value>
+                <next>
+                  <block type="controls_repeat_forever" id="3t~n+Q%*prXic.?a2T!:">
+                    <statement name="DO">
+                      <block type="mpython_display_fill" id="NDnJOdWtpWxQ0^Go4}eF">
+                        <field name="display_fill">fill(0)</field>
+                        <next>
+                          <block type="mpython_settime_clock" id="Tr)H1C`51.]~O)v*=fMl">
+                            <field name="clock_name">my_clock</field>
+                            <next>
+                              <block type="mpython_draw_clear_clock" id=".l|bHM;@8B(9#R;x@LSf">
+                                <field name="draw_clear_clock">drawClock</field>
+                                <field name="clock_name">my_clock</field>
+                                <next>
+                                  <block type="mpython_display_Show" id="}^bPs#522{KtWXJ%B3yO">
+                                    <next>
+                                      <block type="mpython_sleep_ms" id="!X4In7[AJxEKpP1wVawe">
+                                        <field name="ms_us">ms</field>
+                                        <value name="duration">
+                                          <shadow type="math_number" id="RDE=N;aFannJ@~73-h3q">
+                                            <field name="NUM">100</field>
+                                          </shadow>
+                                        </value>
+                                      </block>
+                                    </next>
+                                  </block>
+                                </next>
+                              </block>
+                            </next>
+                          </block>
+                        </next>
+                      </block>
+                    </statement>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </next>
+  </block>
+</xml>

@@ -1,0 +1,52 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "E:\\SharpPcapZB\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{F4C8E416-4A39-4B05-BC76-BD723FF0F002}|SharpPcapZB\\SharpPcapZB.csproj|e:\\sharppcapzb\\sharppcapzb\\frm_main.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F4C8E416-4A39-4B05-BC76-BD723FF0F002}|SharpPcapZB\\SharpPcapZB.csproj|solutionrelative:sharppcapzb\\frm_main.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F4C8E416-4A39-4B05-BC76-BD723FF0F002}|SharpPcapZB\\SharpPcapZB.csproj|E:\\SharpPcapZB\\sharppcapzb\\frm_main.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{F4C8E416-4A39-4B05-BC76-BD723FF0F002}|SharpPcapZB\\SharpPcapZB.csproj|solutionrelative:sharppcapzb\\frm_main.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "frm_main.cs",
+              "DocumentMoniker": "E:\\SharpPcapZB\\SharpPcapZB\\frm_main.cs",
+              "RelativeDocumentMoniker": "SharpPcapZB\\frm_main.cs",
+              "ToolTip": "E:\\SharpPcapZB\\SharpPcapZB\\frm_main.cs",
+              "RelativeToolTip": "SharpPcapZB\\frm_main.cs",
+              "ViewState": "AgIAAAIAAAAAAAAAAAAUwCEAAAAiAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2024-10-15T11:26:19.235Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "frm_main.cs [\u8BBE\u8BA1]",
+              "DocumentMoniker": "E:\\SharpPcapZB\\SharpPcapZB\\frm_main.cs",
+              "RelativeDocumentMoniker": "SharpPcapZB\\frm_main.cs",
+              "ToolTip": "E:\\SharpPcapZB\\SharpPcapZB\\frm_main.cs [\u8BBE\u8BA1]",
+              "RelativeToolTip": "SharpPcapZB\\frm_main.cs [\u8BBE\u8BA1]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2024-10-15T11:26:19.236Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

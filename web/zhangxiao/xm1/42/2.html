@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片二进制编码解码工具</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px auto;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin: 20px 0;
+        }
+        form {
+            margin: 20px auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+        pre {
+            background: #f4f4f4;
+            padding: 10px;
+            border: 1px solid #ddd;
+            overflow-x: auto;
+        }
+        .form-container {
+            background: #fff;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            margin: 2rem auto;
+            max-width: 500px;
+            transition: transform 0.3s ease;
+        }
+
+        .form-container:hover {
+            transform: translateY(-3px);
+        }
+
+        button {
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 2.5rem;
+            background: linear-gradient(135deg, #4CAF50, #00BCD4);
+            color: white;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(76,175,80,0.2);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(76,175,80,0.3);
+        }
+
+        img {
+            max-width: 90%;
+            margin: 2rem auto;
+            border-radius: 0.8rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            opacity: 0;
+            transform: translateY(1rem);
+            transition: all 0.4s ease-out;
+        }
+
+        img[src] {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+            margin-top: 10px;
+        }
+        a {
+            display: block;
+            margin-top: 10px;
+            color: #007bff;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>图片二进制编码解码工具</h1>
+
+    <!-- 上传图片并编码为二进制文件 -->
+    <h2>上传图片并编码为二进制文件</h2>
+    <form id="uploadImageForm">
+        <input type="file" id="imageFile" accept="image/*" required>
+        <button type="submit">上传并编码</button>
+    </form>
+    <a id="downloadLink" style="display:none;">下载二进制文件</a>
+
+    <!-- 上传二进制文件并解码为图片 -->
+    <h2>上传二进制文件并解码为图片</h2>
+    <form id="uploadBinaryForm">
+        <input type="file" id="binaryFile" accept=".bin" required>
+        <button type="submit">上传并解码</button>
+    </form>
+    <img id="decodedImage" src="" alt="解码后的图片将显示在这里" style="display:none;">
+
+    <script>
+        // 处理图片上传并编码为二进制文件
+        document.getElementById('uploadImageForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const file = document.getElementById('imageFile').files[0];
+            if (!file) {
+                alert('请选择一张图片');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (event) {
+                const arrayBuffer = event.target.result; // 获取 ArrayBuffer
+                const uint8Array = new Uint8Array(arrayBuffer); // 转换为 Uint8Array
+                const binaryBlob = new Blob([uint8Array], { type: 'application/octet-stream' }); // 创建二进制文件
+
+                // 生成下载链接
+                const downloadLink = document.getElementById('downloadLink');
+                downloadLink.href = URL.createObjectURL(binaryBlob);
+                downloadLink.download = 'image.bin'; // 设置下载文件名
+                downloadLink.style.display = 'block';
+            };
+            reader.readAsArrayBuffer(file); // 以二进制形式读取文件
+        });
+
+        // 处理二进制文件上传并解码为图片
+        document.getElementById('uploadBinaryForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const file = document.getElementById('binaryFile').files[0];
+            if (!file) {
+                alert('请选择一个二进制文件');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (event) {
+                const arrayBuffer = event.target.result; // 获取 ArrayBuffer
+                const blob = new Blob([arrayBuffer], { type: 'image/png' }); // 创建 Blob
+                const imageUrl = URL.createObjectURL(blob); // 生成图片 URL
+
+                // 显示图片
+                const decodedImage = document.getElementById('decodedImage');
+                decodedImage.src = imageUrl;
+                decodedImage.style.display = 'block';
+            };
+            reader.readAsArrayBuffer(file); // 以二进制形式读取文件
+        });
+    </script>
+</body>
+</html>

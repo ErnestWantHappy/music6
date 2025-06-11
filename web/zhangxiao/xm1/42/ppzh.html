@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片与文本转换工具</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 50px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        input[type="file"], textarea {
+            padding: 10px;
+            font-size: 16px;
+            width: 80%;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        #imageResult, #textResult {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>图片与文本转换工具</h1>
+        <div>
+            <h2>上传图片并转换为编码</h2>
+            <input type="file" id="imageUpload" accept="image/*">
+            <button onclick="uploadImage()">上传并转换</button>
+            <div id="imageResult"></div>
+        </div>
+
+        <div>
+            <h2>将文本转换为图片</h2>
+            <textarea id="textInput" placeholder="请输入文本"></textarea>
+            <button onclick="textToImage()">转换为图片</button>
+            <div id="textResult"></div>
+        </div>
+    </div>
+
+    <script>
+        function uploadImage() {
+            const fileInput = document.getElementById('imageUpload');
+            const file = fileInput.files[0];
+            if (!file) {
+                alert("请选择一个图片文件！");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('imageResult').innerHTML = `<img src="${e.target.result}" alt="Uploaded Image">`;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function textToImage() {
+            const text = document.getElementById('textInput').value;
+            if (!text) {
+                alert("请输入文本！");
+                return;
+            }
+
+            // 创建一个Canvas元素来绘制文本
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 400;
+            canvas.height = 200;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#000000';
+            ctx.font = '30px Arial';
+            ctx.fillText(text, 10, 50);
+
+            // 将Canvas内容转换为图片
+            const imgData = canvas.toDataURL('image/png');
+            document.getElementById('textResult').innerHTML = `<img src="${imgData}" alt="Text Image">`;
+        }
+    </script>
+</body>
+</html>

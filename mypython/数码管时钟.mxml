@@ -1,0 +1,218 @@
+<!--mPythonType:0-->
+<xml xmlns="https://developers.google.com/blockly/xml">
+  <variables>
+    <variable id="XO]=[LnaA}9~K=`a*sDa">time_s1</variable>
+    <variable id="v8N#k{{.@n6[Ol4on#cA">time_s2</variable>
+  </variables>
+  <block type="mpython_main" id="QDUD2xs+Y[8CZOh8H)n_" x="-90" y="-434">
+    <next>
+      <block type="mpython3_init_wifi" id="XkPo79BuCNsT)]!TB0:,">
+        <field name="ssid">xixi</field>
+        <field name="password">12345678</field>
+        <next>
+          <block type="mpython3_ntptime_settime" id="%[[pa~wtf_VjrvCpPcjg">
+            <field name="timezone">8</field>
+            <value name="server">
+              <block type="mpython_ntp_server" id="4QPWtce7!P0QyCRDKzYG">
+                <field name="SERVER">"time.windows.com"</field>
+              </block>
+            </value>
+            <next>
+              <block type="mpython_display_fill" id="8(VB:aoK.W?:~8-)lR{z">
+                <field name="display_fill">fill(0)</field>
+                <next>
+                  <block type="controls_repeat_forever" id="{@ODy#!?xw+O[lbLy:tl">
+                    <statement name="DO">
+                      <block type="variables_set" id="RW0U9mCT`:VG7uPV(,Ib">
+                        <field name="VAR" id="XO]=[LnaA}9~K=`a*sDa">time_s1</field>
+                        <value name="VALUE">
+                          <shadow xmlns="http://www.w3.org/1999/xhtml" type="math_number">
+                            <field name="NUM">0</field>
+                          </shadow>
+                          <block type="text_join" id="2-xr?Q6;erG1G_(jykwi">
+                            <mutation items="5"></mutation>
+                            <value name="ADD0">
+                              <block type="math_division_consult" id="O9VaQ,c-hWpS@%S:sa,M">
+                                <value name="DIVIDEND">
+                                  <shadow xmlns="http://www.w3.org/1999/xhtml" type="math_number">
+                                    <field name="NUM">64</field>
+                                  </shadow>
+                                  <block type="mpython_time_localtime" id="(JYHBo^cjd0/}:5_]B_M">
+                                    <field name="time_localtime">[3]</field>
+                                  </block>
+                                </value>
+                                <value name="DIVISOR">
+                                  <shadow type="math_number" id="W,GUneGjy9lmE)LG:$W6">
+                                    <field name="NUM">10</field>
+                                  </shadow>
+                                </value>
+                              </block>
+                            </value>
+                            <value name="ADD1">
+                              <block type="math_modulo" id="sz)KwB7a2SAooJ(#??8P">
+                                <value name="DIVIDEND">
+                                  <shadow xmlns="http://www.w3.org/1999/xhtml" type="math_number">
+                                    <field name="NUM">64</field>
+                                  </shadow>
+                                  <block type="mpython_time_localtime" id="q{i_Q@8$dKC5{Voy9Rj~">
+                                    <field name="time_localtime">[3]</field>
+                                  </block>
+                                </value>
+                                <value name="DIVISOR">
+                                  <shadow type="math_number" id="HqEWa+N{BYD?K/*b!qrL">
+                                    <field name="NUM">10</field>
+                                  </shadow>
+                                </value>
+                              </block>
+                            </value>
+                            <value name="ADD2">
+                              <block type="text" id="ZFz1KfY)l3pEMR[]KY@5">
+                                <field name="TEXT">:</field>
+                              </block>
+                            </value>
+                            <value name="ADD3">
+                              <block type="math_division_consult" id="rue-g2|Ksl=VTjXg]:+?">
+                                <value name="DIVIDEND">
+                                  <shadow xmlns="http://www.w3.org/1999/xhtml" type="math_number">
+                                    <field name="NUM">64</field>
+                                  </shadow>
+                                  <block type="mpython_time_localtime" id="SM2%E67#[I^m-CMu^?o2">
+                                    <field name="time_localtime">[4]</field>
+                                  </block>
+                                </value>
+                                <value name="DIVISOR">
+                                  <shadow type="math_number" id="NXhYlj(GSOY/H[RrgFSx">
+                                    <field name="NUM">10</field>
+                                  </shadow>
+                                </value>
+                              </block>
+                            </value>
+                            <value name="ADD4">
+                              <block type="math_modulo" id="QbN!5-Ir}{,[sTeK-7$f">
+                                <value name="DIVIDEND">
+                                  <shadow xmlns="http://www.w3.org/1999/xhtml" type="math_number">
+                                    <field name="NUM">64</field>
+                                  </shadow>
+                                  <block type="mpython_time_localtime" id="koO.OqaKgvFqw-F8mr).">
+                                    <field name="time_localtime">[4]</field>
+                                  </block>
+                                </value>
+                                <value name="DIVISOR">
+                                  <shadow type="math_number" id="+%Z.dliiAaoy`H8FRz-1">
+                                    <field name="NUM">10</field>
+                                  </shadow>
+                                </value>
+                              </block>
+                            </value>
+                          </block>
+                        </value>
+                        <next>
+                          <block type="variables_set" id="Vj:WNFW]rn3yP);e?f(z">
+                            <field name="VAR" id="v8N#k{{.@n6[Ol4on#cA">time_s2</field>
+                            <value name="VALUE">
+                              <shadow xmlns="http://www.w3.org/1999/xhtml" type="math_number">
+                                <field name="NUM">0</field>
+                              </shadow>
+                              <block type="text_join" id="RJKxPCbBxBoRWB,oO2O)">
+                                <mutation items="2"></mutation>
+                                <value name="ADD0">
+                                  <block type="math_division_consult" id="iWY]mZ~?;1)@j^i^W]H[">
+                                    <value name="DIVIDEND">
+                                      <shadow xmlns="http://www.w3.org/1999/xhtml" type="math_number">
+                                        <field name="NUM">64</field>
+                                      </shadow>
+                                      <block type="mpython_time_localtime" id="R1,:IbBZLs.8/kC;TW97">
+                                        <field name="time_localtime">[5]</field>
+                                      </block>
+                                    </value>
+                                    <value name="DIVISOR">
+                                      <shadow type="math_number" id="_|0PWG28[#zGmcv0vaeK">
+                                        <field name="NUM">10</field>
+                                      </shadow>
+                                    </value>
+                                  </block>
+                                </value>
+                                <value name="ADD1">
+                                  <block type="math_modulo" id="behOU)(a^Fw8@pc*7F8C">
+                                    <value name="DIVIDEND">
+                                      <shadow xmlns="http://www.w3.org/1999/xhtml" type="math_number">
+                                        <field name="NUM">64</field>
+                                      </shadow>
+                                      <block type="mpython_time_localtime" id="N=n%_x=e}47kH4Eb`@JB">
+                                        <field name="time_localtime">[5]</field>
+                                      </block>
+                                    </value>
+                                    <value name="DIVISOR">
+                                      <shadow type="math_number" id="#Wtei:*@A}r};@r@+oHk">
+                                        <field name="NUM">10</field>
+                                      </shadow>
+                                    </value>
+                                  </block>
+                                </value>
+                              </block>
+                            </value>
+                            <next>
+                              <block type="mpython_display_font" id="3)c8J.[loY7[Z=lKFda7">
+                                <field name="font">font.digiface_44</field>
+                                <field name="wrap">False</field>
+                                <value name="x">
+                                  <shadow type="math_number" id="_7s|aqr]gjbpg8*1sRN~">
+                                    <field name="NUM">0</field>
+                                  </shadow>
+                                </value>
+                                <value name="y">
+                                  <shadow type="math_number" id="h=nR(t@r+tlJ/v`mH%ZF">
+                                    <field name="NUM">0</field>
+                                  </shadow>
+                                </value>
+                                <value name="message">
+                                  <shadow xmlns="http://www.w3.org/1999/xhtml" type="text">
+                                    <field name="TEXT">12:34</field>
+                                  </shadow>
+                                  <block type="variables_get" id="LUx,us@Jmzo0bX,lN@yL">
+                                    <field name="VAR" id="XO]=[LnaA}9~K=`a*sDa">time_s1</field>
+                                  </block>
+                                </value>
+                                <next>
+                                  <block type="mpython_display_font" id="cO?.x4Ju$^Uk+|tTwtp/">
+                                    <field name="font">font.digiface_21</field>
+                                    <field name="wrap">False</field>
+                                    <value name="x">
+                                      <shadow type="math_number" id="xdQ$.of].L(3aLcy5P.O">
+                                        <field name="NUM">103</field>
+                                      </shadow>
+                                    </value>
+                                    <value name="y">
+                                      <shadow type="math_number" id="b$_,YIYCeFe?q|X,+Tf8">
+                                        <field name="NUM">45</field>
+                                      </shadow>
+                                    </value>
+                                    <value name="message">
+                                      <shadow xmlns="http://www.w3.org/1999/xhtml" type="text">
+                                        <field name="TEXT">12:34</field>
+                                      </shadow>
+                                      <block type="variables_get" id="I+)4*Pwl3nv`5T6?9:E%">
+                                        <field name="VAR" id="v8N#k{{.@n6[Ol4on#cA">time_s2</field>
+                                      </block>
+                                    </value>
+                                    <next>
+                                      <block type="mpython_display_Show" id="0EHnKjD^0POarHNby?wS"></block>
+                                    </next>
+                                  </block>
+                                </next>
+                              </block>
+                            </next>
+                          </block>
+                        </next>
+                      </block>
+                    </statement>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </next>
+  </block>
+</xml>

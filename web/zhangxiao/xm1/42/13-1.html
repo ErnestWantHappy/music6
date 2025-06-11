@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>运动会数据预测</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f4f4f9;
+        }
+
+        .tab-container {
+            display: flex;
+            margin-top: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin: 0 5px;
+            border-radius: 4px;
+        }
+
+        .tab.active {
+            background-color: #0056b3;
+        }
+
+        .content {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            width: 400px;
+            margin-top: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        #result {
+            margin-top: 20px;
+        }
+
+        canvas {
+            margin-top: 20px;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="tab-container">
+        <button class="tab active" onclick="openTab('weather')">运动会天气预测</button>
+        <button class="tab" onclick="openTab('performance')">运动员成绩预测</button>
+    </div>
+
+    <div id="weather" class="content">
+        <h2>运动会天气预测</h2>
+        <p>请输入六组历史天气数据用于预测</p>
+        <input type="number" id="weatherData1" placeholder="数据 1">
+        <input type="number" id="weatherData2" placeholder="数据 2">
+        <input type="number" id="weatherData3" placeholder="数据 3">
+        <input type="number" id="weatherData4" placeholder="数据 4">
+        <input type="number" id="weatherData5" placeholder="数据 5">
+        <input type="number" id="weatherData6" placeholder="数据 6">
+        <button onclick="predictWeatherTrend()">预测</button>
+        <div id="weatherResult"></div>
+        <canvas id="weatherChart"></canvas>
+    </div>
+
+    <div id="performance" class="content" style="display: none;">
+        <h2>运动员成绩预测</h2>
+        <p>请输入六组运动员历史成绩数据用于预测</p>
+        <input type="number" id="performanceData1" placeholder="数据 1">
+        <input type="number" id="performanceData2" placeholder="数据 2">
+        <input type="number" id="performanceData3" placeholder="数据 3">
+        <input type="number" id="performanceData4" placeholder="数据 4">
+        <input type="number" id="performanceData5" placeholder="数据 5">
+        <input type="number" id="performanceData6" placeholder="数据 6">
+        <button onclick="predictPerformanceTrend()">预测</button>
+        <div id="performanceResult"></div>
+        <canvas id="performanceChart"></canvas>
+    </div>
+
+    <script>
+        function openTab(tabName) {
+            const tabs = document.getElementsByClassName('tab');
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove('active');
+            }
+            event.currentTarget.classList.add('active');
+
+            const contents = document.querySelectorAll('.content');
+            contents.forEach(content => {
+                content.style.display = 'none';
+            });
+            document.getElementById(tabName).style.display = 'block';
+        }
+
+        function predictWeatherTrend() {
+            const data1 = parseFloat(document.getElementById('weatherData1').value);
+            const data2 = parseFloat(document.getElementById('weatherData2').value);
+            const data3 = parseFloat(document.getElementById('weatherData3').value);
+            const data4 = parseFloat(document.getElementById('weatherData4').value);
+            const data5 = parseFloat(document.getElementById('weatherData5').value);
+            const data6 = parseFloat(document.getElementById('weatherData6').value);
+
+            if (isNaN(data1) || isNaN(data2) || isNaN(data3) || isNaN(data4) || isNaN(data5) || isNaN(data6)) {
+                document.getElementById('weatherResult').innerHTML = '请输入有效的数据。';
+                return;
+            }
+
+            const data = [data1, data2, data3, data4, data5, data6];
+            const n = data.length;
+            let sumX = 0;
+            let sumY = 0;
+            let sumXY = 0;
+            let sumX2 = 0;
+
+            for (let i = 0; i < n; i++) {
+                sumX += i;
+                sumY += data[i];
+                sumXY += i * data[i];
+                sumX2 += i * i;
+            }
+
+            const slope = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
+            const intercept = (sumY - slope * sumX) / n;
+
+            const nextPrediction = slope * n + intercept;
+
+            document.getElementById('weatherResult').innerHTML = `预测结果：${nextPrediction}`;
+
+            const ctx = document.getElementById('weatherChart').getContext('2d');
+            if (window.weatherChart) {
+                window.weatherChart.destroy();
+            }
+            window.weatherChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['数据 1', '数据 2', '数据 3', '数据 4', '数据 5', '数据 6'],
+                    datasets: [{
+                        label: '历史天气数据',
+                        data: data,
+                        borderColor: 'blue',
+                        fill: false
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            let analysis = '';
+            if (slope > 0) {
+                analysis = '根据历史数据，天气数据呈上升趋势，未来天气可能会持续上升。';
+            } else if (slope < 0) {
+                analysis = '根据历史数据，天气数据呈下降趋势，未来天气可能会持续下降。';
+            } else {
+                analysis = '根据历史数据，天气数据没有明显的上升或下降趋势，未来天气可能保持稳定。';
+            }
+            document.getElementById('weatherResult').innerHTML += `<br>分析结论：${analysis}`;
+        }
+
+        function predictPerformanceTrend() {
+            const data1 = parseFloat(document.getElementById('performanceData1').value);
+            const data2 = parseFloat(document.getElementById('performanceData2').value);
+            const data3 = parseFloat(document.getElementById('performanceData3').value);
+            const data4 = parseFloat(document.getElementById('performanceData4').value);
+            const data5 = parseFloat(document.getElementById('performanceData5').value);
+            const data6 = parseFloat(document.getElementById('performanceData6').value);
+
+            if (isNaN(data1) || isNaN(data2) || isNaN(data3) || isNaN(data4) || isNaN(data5) || isNaN(data6)) {
+                document.getElementById('performanceResult').innerHTML = '请输入有效的数据。';
+                return;
+            }
+
+            const data = [data1, data2, data3, data4, data5, data6];
+            const n = data.length;
+            let sumX = 0;
+            let sumY = 0;
+            let sumXY = 0;
+            let sumX2 = 0;
+
+            for (let i = 0; i < n; i++) {
+                sumX += i;
+                sumY += data[i];
+                sumXY += i * data[i];
+                sumX2 += i * i;
+            }
+
+            const slope = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
+            const intercept = (sumY - slope * sumX) / n;
+
+            const nextPrediction = slope * n + intercept;
+
+            document.getElementById('performanceResult').innerHTML = `预测结果：${nextPrediction}`;
+
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            if (window.performanceChart) {
+                window.performanceChart.destroy();
+            }
+            window.performanceChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['数据 1', '数据 2', '数据 3', '数据 4', '数据 5', '数据 6'],
+                    datasets: [{
+                        label: '运动员历史成绩数据',
+                        data: data,
+                        borderColor: 'green',
+                        fill: false
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            let analysis = '';
+            if (slope > 0) {
+                analysis = '根据历史数据，运动员成绩呈上升趋势，未来成绩可能会继续提高。';
+            } else if (slope < 0) {
+                analysis = '根据历史数据，运动员成绩呈下降趋势，未来成绩可能会继续下滑。';
+            } else {
+                analysis = '根据历史数据，运动员成绩没有明显的上升或下降趋势，未来成绩可能保持稳定。';
+            }
+            document.getElementById('performanceResult').innerHTML += `<br>分析结论：${analysis}`;
+        }
+    </script>
+</body>
+
+</html>
+    

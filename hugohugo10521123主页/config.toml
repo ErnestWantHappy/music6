@@ -1,0 +1,15 @@
+baseURL = "http://example.org/"
+languageCode = "zh-CN"
+title = "象山县信息科技网址导航"
+theme = "webstack-hugo"
+preserveTaxonomyNames = true
+disablePathToLower = true
+hasCJKLanguage = true
+copyright = ""
+[params]
+  author = "iplaycode"
+  description = "Webstack Hugo"
+[params.search]
+  enable = true
+[params.darkmode]
+  enable = false

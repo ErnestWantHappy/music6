@@ -1,0 +1,238 @@
+<!--mPythonType:0-->
+<xml xmlns="https://developers.google.com/blockly/xml">
+  <block type="mpython_main" id="J9C8p_o8@Q/WDE9ytk)%" x="-321" y="135">
+    <next>
+      <block type="mpython_display_fill" id="1EGYnTB7*.}2Sp%0bnCN">
+        <field name="display_fill">fill(0)</field>
+        <next>
+          <block type="mpython_display_DispChar" id="H8Ft-*WZSVQt}GPK+#vC">
+            <field name="TEXTMODE">1</field>
+            <field name="AUTORETURN">False</field>
+            <value name="x">
+              <shadow type="math_number" id="yU$`.04wAz$WKfCJ.bWS">
+                <field name="NUM">0</field>
+              </shadow>
+            </value>
+            <value name="y">
+              <shadow type="math_number" id="~R@5zrap}/mK3)M(l3JC">
+                <field name="NUM">0</field>
+              </shadow>
+            </value>
+            <value name="message">
+              <shadow type="text" id="E]s|=HyO,UOx{E;snE1d">
+                <field name="TEXT">Sound Value: </field>
+              </shadow>
+            </value>
+            <next>
+              <block type="mpython_display_DispChar" id="jerGw,{$[)2{eN-0569O">
+                <field name="TEXTMODE">1</field>
+                <field name="AUTORETURN">False</field>
+                <value name="x">
+                  <shadow type="math_number" id="][FmsHYD]q#T*U$BU5b:">
+                    <field name="NUM">0</field>
+                  </shadow>
+                </value>
+                <value name="y">
+                  <shadow type="math_number" id="fnjOl?@3)?Howm0T;!b)">
+                    <field name="NUM">16</field>
+                  </shadow>
+                </value>
+                <value name="message">
+                  <shadow type="text" id="et*Zq|f4ZLqXi[}:4NVi">
+                    <field name="TEXT">Light Value:</field>
+                  </shadow>
+                </value>
+                <next>
+                  <block type="mpython_display_DispChar" id="zk7EVh21*MMe,52:Ls^G">
+                    <field name="TEXTMODE">1</field>
+                    <field name="AUTORETURN">False</field>
+                    <value name="x">
+                      <shadow type="math_number" id=":7?F5#@{ETw!i1u#G$GK">
+                        <field name="NUM">0</field>
+                      </shadow>
+                    </value>
+                    <value name="y">
+                      <shadow type="math_number" id="Q_(r}?kq(d3w{X*}v#?t">
+                        <field name="NUM">32</field>
+                      </shadow>
+                    </value>
+                    <value name="message">
+                      <shadow type="text" id="nn-@}Am..dZg{7X..wF4">
+                        <field name="TEXT">Button A:</field>
+                      </shadow>
+                    </value>
+                    <next>
+                      <block type="mpython_display_DispChar" id="JhEtPsl)K*I6Ehwtg^eI">
+                        <field name="TEXTMODE">1</field>
+                        <field name="AUTORETURN">False</field>
+                        <value name="x">
+                          <shadow type="math_number" id="rrmxM0S.TGi1t_(o`rBB">
+                            <field name="NUM">0</field>
+                          </shadow>
+                        </value>
+                        <value name="y">
+                          <shadow type="math_number" id="|h~a%it(K{0/%v]p$4K-">
+                            <field name="NUM">48</field>
+                          </shadow>
+                        </value>
+                        <value name="message">
+                          <shadow type="text" id="6dM)3F)@GmFq?1sHV+2C">
+                            <field name="TEXT">TouchKey P:</field>
+                          </shadow>
+                        </value>
+                        <next>
+                          <block type="controls_repeat_forever" id="|dCkaeLBSvt.DT%pI-e$">
+                            <statement name="DO">
+                              <block type="mpython_display_fill_rect" id="ONYg86wBkIj^PQ{9W6k~">
+                                <field name="state">0</field>
+                                <value name="x">
+                                  <shadow type="math_number" id="LzOSPw~5R8EuceJ1D(V/">
+                                    <field name="NUM">80</field>
+                                  </shadow>
+                                </value>
+                                <value name="y">
+                                  <shadow type="math_number" id="Vw.*BO=A(6EWcB:zpv;[">
+                                    <field name="NUM">0</field>
+                                  </shadow>
+                                </value>
+                                <value name="w">
+                                  <shadow type="math_number" id="B#v*!^!)0@=JSbY5cu4m">
+                                    <field name="NUM">48</field>
+                                  </shadow>
+                                </value>
+                                <value name="h">
+                                  <shadow type="math_number" id="jLkG9qmv]x3h9h^U$Ogw">
+                                    <field name="NUM">64</field>
+                                  </shadow>
+                                </value>
+                                <next>
+                                  <block type="mpython_display_DispChar" id="nX37/!tZ4G@RALjZ*hz@">
+                                    <field name="TEXTMODE">1</field>
+                                    <field name="AUTORETURN">False</field>
+                                    <value name="x">
+                                      <shadow type="math_number" id="PBs|1cNAc]l+Dm6w(aOP">
+                                        <field name="NUM">80</field>
+                                      </shadow>
+                                    </value>
+                                    <value name="y">
+                                      <shadow type="math_number" id="`dZh7sZ=ZMyNq09pu5TJ">
+                                        <field name="NUM">0</field>
+                                      </shadow>
+                                    </value>
+                                    <value name="message">
+                                      <shadow xmlns="http://www.w3.org/1999/xhtml" type="text">
+                                        <field name="TEXT">Hello, world!</field>
+                                      </shadow>
+                                      <block type="text_join" id="lA9Vjl!G{YTzpr]dQ4Id">
+                                        <mutation items="1"></mutation>
+                                        <value name="ADD0">
+                                          <block type="mpython_read_sound" id="-)-2~GJ;(Hr8@Uc!*DuX"></block>
+                                        </value>
+                                      </block>
+                                    </value>
+                                    <next>
+                                      <block type="mpython_display_DispChar" id="_Ict@vXPd*}4~$0,QXda">
+                                        <field name="TEXTMODE">1</field>
+                                        <field name="AUTORETURN">False</field>
+                                        <value name="x">
+                                          <shadow type="math_number" id="{4g%^-H=c|UrB$NZMY84">
+                                            <field name="NUM">80</field>
+                                          </shadow>
+                                        </value>
+                                        <value name="y">
+                                          <shadow type="math_number" id="DDzWrU;N-yikbD}12HPi">
+                                            <field name="NUM">16</field>
+                                          </shadow>
+                                        </value>
+                                        <value name="message">
+                                          <shadow xmlns="http://www.w3.org/1999/xhtml" type="text">
+                                            <field name="TEXT">Hello, world!</field>
+                                          </shadow>
+                                          <block type="text_join" id="mhGt1d`hyR{KxBLlGBth">
+                                            <mutation items="1"></mutation>
+                                            <value name="ADD0">
+                                              <block type="mpython_read_light" id="xs(1CI0L)S]{;ydUrU`k"></block>
+                                            </value>
+                                          </block>
+                                        </value>
+                                        <next>
+                                          <block type="mpython_display_DispChar" id="_mCw4WR$~g[KrHPr#zGQ">
+                                            <field name="TEXTMODE">1</field>
+                                            <field name="AUTORETURN">False</field>
+                                            <value name="x">
+                                              <shadow type="math_number" id="fmRbj@Ca5OjSsp}icvI+">
+                                                <field name="NUM">80</field>
+                                              </shadow>
+                                            </value>
+                                            <value name="y">
+                                              <shadow type="math_number" id="jo5Y[p9#Vnsjg2~d%a*(">
+                                                <field name="NUM">32</field>
+                                              </shadow>
+                                            </value>
+                                            <value name="message">
+                                              <shadow xmlns="http://www.w3.org/1999/xhtml" type="text">
+                                                <field name="TEXT">Hello, world!</field>
+                                              </shadow>
+                                              <block type="text_join" id="`E#I1X$+MLwma3vv+wsf">
+                                                <mutation items="1"></mutation>
+                                                <value name="ADD0">
+                                                  <block type="mpython_button_is_pressed" id="0osdXCe`RAb!%f{7?`U_">
+                                                    <field name="button">a</field>
+                                                  </block>
+                                                </value>
+                                              </block>
+                                            </value>
+                                            <next>
+                                              <block type="mpython_display_DispChar" id="4)a;NA1DX{tdxBM:`7EY">
+                                                <field name="TEXTMODE">1</field>
+                                                <field name="AUTORETURN">False</field>
+                                                <value name="x">
+                                                  <shadow type="math_number" id="SS_8N^%9~8`AbC;ovoH%">
+                                                    <field name="NUM">80</field>
+                                                  </shadow>
+                                                </value>
+                                                <value name="y">
+                                                  <shadow type="math_number" id="}c(k.E`q2.g-+?oFWE0;">
+                                                    <field name="NUM">48</field>
+                                                  </shadow>
+                                                </value>
+                                                <value name="message">
+                                                  <shadow xmlns="http://www.w3.org/1999/xhtml" type="text">
+                                                    <field name="TEXT">Hello, world!</field>
+                                                  </shadow>
+                                                  <block type="text_join" id="_L`5FY4a6]dz9n4!`2nZ">
+                                                    <mutation items="1"></mutation>
+                                                    <value name="ADD0">
+                                                      <block type="mpython_touchPad_value_num" id="t9t]]_o6qgcI%nWz2%zQ">
+                                                        <field name="touchPad">P</field>
+                                                      </block>
+                                                    </value>
+                                                  </block>
+                                                </value>
+                                                <next>
+                                                  <block type="mpython_display_Show" id=".tJu;5sG$L]q.wVA9TP)"></block>
+                                                </next>
+                                              </block>
+                                            </next>
+                                          </block>
+                                        </next>
+                                      </block>
+                                    </next>
+                                  </block>
+                                </next>
+                              </block>
+                            </statement>
+                          </block>
+                        </next>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </next>
+  </block>
+</xml>

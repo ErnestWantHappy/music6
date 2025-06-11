@@ -1,0 +1,59 @@
+<!--mPythonType:0-->
+<xml xmlns="https://developers.google.com/blockly/xml">
+  <block type="mpython_main" id="{0H/qFms3G:.7TzY#j4Q" x="178" y="136">
+    <next>
+      <block type="mpython_init_chart" id="ca_il4Nk_f[S^VP)OS8]">
+        <mutation xmlns="http://www.w3.org/1999/xhtml" items="3"></mutation>
+        <value name="ADD0">
+          <block type="text" id="D0]krpWvLxb9EvggKYBP">
+            <field name="TEXT">加速度x</field>
+          </block>
+        </value>
+        <value name="ADD1">
+          <block type="text" id="VE]v-C5{`%%%P_T/gFLX">
+            <field name="TEXT">加速度y</field>
+          </block>
+        </value>
+        <value name="ADD2">
+          <block type="text" id=":+R^R,Wd04FPp8V2}m;c">
+            <field name="TEXT">加速度z</field>
+          </block>
+        </value>
+        <next>
+          <block type="controls_repeat_forever" id="J{c`*BsqMpz12:eSkdj]">
+            <statement name="DO">
+              <block type="mpython_print_to_chart" id="`H,[Wc1TDC(5_*io+hdG">
+                <mutation xmlns="http://www.w3.org/1999/xhtml" items="3"></mutation>
+                <value name="ADD0">
+                  <block type="mpython_accelerometer_get" id="ME-YHxnyP;pB*H3[o]az">
+                    <field name="axis">X</field>
+                  </block>
+                </value>
+                <value name="ADD1">
+                  <block type="mpython_accelerometer_get" id="^c|Aim=E|d/wU@FEGk)`">
+                    <field name="axis">Y</field>
+                  </block>
+                </value>
+                <value name="ADD2">
+                  <block type="mpython_accelerometer_get" id="A`fvP]{I=*Dz#YDSKzVM">
+                    <field name="axis">Z</field>
+                  </block>
+                </value>
+                <next>
+                  <block type="mpython_sleep_ms" id="fD%(iePIhUh0U.X2xudG">
+                    <field name="ms_us">s</field>
+                    <value name="duration">
+                      <shadow type="math_number" id="sY*Bt)v55dWp9Dx^UT8+">
+                        <field name="NUM">0.1</field>
+                      </shadow>
+                    </value>
+                  </block>
+                </next>
+              </block>
+            </statement>
+          </block>
+        </next>
+      </block>
+    </next>
+  </block>
+</xml>

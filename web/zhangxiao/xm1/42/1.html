@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数字化运动会</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f9;
+        }
+        header {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+        }
+        .container {
+            padding: 20px;
+        }
+        .section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .section h2 {
+            color: #4CAF50;
+        }
+        .interactive {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .interactive form {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 400px;
+        }
+        .interactive input, .interactive button {
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .interactive button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        .interactive button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>数字化运动会</h1>
+    </header>
+    <div class="container">
+        <section class="section">
+            <h2>上传照片识别文字</h2>
+            <form id="imageUploadForm">
+                <input type="file" id="imageUpload" accept="image/*" required>
+                <button type="submit">上传并识别文字</button>
+            </form>
+            <div id="imageResult"></div>
+        </section>
+        <section class="section">
+            <h2>上传表格名单</h2>
+            <form id="tableUploadForm">
+                <input type="file" id="tableUpload" accept=".csv" required>
+                <button type="submit">上传并读取名单</button>
+            </form>
+            <div id="tableResult"></div>
+        </section>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/papaparse/5.3.0/papaparse.min.js"></script>
+    <script>
+        // 上传照片识别文字
+        document.getElementById('imageUploadForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const fileInput = document.getElementById('imageUpload');
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.src = e.target.result;
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    ctx.drawImage(img, 0, 0);
+                    const imageData = canvas.toDataURL('image/png');
+
+                    // 调用OCR API（这里使用国内的OCR API作为示例）
+                    fetch('https://api.yesapi.cn/?s=App.Ocr.Recognize', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            image: imageData.split(',')[1],
+                            app_key: 'YOUR_YESAPI_APP_KEY'  // 替换为你的YesAPI应用密钥
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        const text = data.data || '无法识别文字';
+                        document.getElementById('imageResult').innerText = `识别结果：${text}`;
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        document.getElementById('imageResult').innerText = '识别失败，请检查网络连接或API密钥是否正确。';
+                    });
+                };
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // 上传表格名单
+        document.getElementById('tableUploadForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const fileInput = document.getElementById('tableUpload');
+            const file = fileInput.files[0];
+            Papa.parse(file, {
+                header: true,
+                complete: function(results) {
+                    const names = results.data.map(row => row['Name'] || row['姓名'] || row['name'] || row['name']);
+                    const resultDiv = document.getElementById('tableResult');
+                    resultDiv.innerHTML = '';
+                    const list = document.createElement('ul');
+                    names.forEach(name => {
+                        const listItem = document

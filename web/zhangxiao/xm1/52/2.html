@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧农场控制系统设计</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f5f7fa;
+            padding: 2rem;
+        }
+
+        .header {
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .drag-tag {
+            padding: 8px 16px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            cursor: move;
+            transition: all 0.3s ease;
+            border: 1px solid #e0e0e0;
+            user-select: none;
+            font-size: 0.9em;
+        }
+
+        .drag-tag.level1 {
+            background: #e3f2fd;
+            border-color: #90caf9;
+        }
+
+        .drag-tag.level2 {
+            background: #fff3e0;
+            border-color: #ffcc80;
+        }
+
+        .drag-tag.level3 {
+            background: #f5f5f5;
+            border-color: #e0e0e0;
+        }
+
+        .mindmap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            min-height: 500px;
+        }
+
+        .level {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 1rem 0;
+        }
+
+        .node {
+            background: white;
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            min-width: 150px;
+            text-align: center;
+            position: relative;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .node.hover {
+            border-color: #2196F3;
+            background: #f8faff;
+        }
+
+        .node.level1 {
+            background: #e3f2fd;
+            border-color: #90caf9;
+            font-size: 1.2em;
+            font-weight: 500;
+        }
+
+        .node.level2 {
+            background: #fff3e0;
+            border-color: #ffcc80;
+        }
+
+        .node.level3 {
+            background: #f5f5f5;
+            border-color: #e0e0e0;
+            font-size: 0.9em;
+        }
+
+        .connector {
+            position: absolute;
+            background: #90caf9;
+            height: 2px;
+            transform-origin: left;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 2rem;
+            font-size: 1.8em;
+        }
+    </style>
+</head>
+<body>
+    <h1>智慧农场控制系统设计</h1>
+    
+    <!-- 拖拽标签区 -->
+    <div class="header">
+        <div class="drag-tag level1">智慧农场控制系统</div>
+        <div class="drag-tag level2">加湿系统</div>
+        <div class="drag-tag level2">加热系统</div>
+        <div class="drag-tag level2">光照系统</div>
+        <div class="drag-tag level3">湿度传感器</div>
+        <div class="drag-tag level3">温度传感器</div>
+        <div class="drag-tag level3">光敏传感器</div>
+        <div class="drag-tag level3">控制板1</div>
+        <div class="drag-tag level3">控制板2</div>
+        <div class="drag-tag level3">控制板3</div>
+        <div class="drag-tag level3">加湿器</div>
+        <div class="drag-tag level3">通风扇</div>
+        <div class="drag-tag level3">补光灯</div>
+    </div>
+
+    <!-- 思维导图区 -->
+    <div class="mindmap">
+        <!-- 第一级 -->
+        <div class="level level1">
+            <div class="node level1" data-level="1"></div>
+        </div>
+
+        <!-- 第二级 -->
+        <div class="level level2">
+            <div class="node level2" data-level="2"></div>
+            <div class="node level2" data-level="2"></div>
+            <div class="node level2" data-level="2"></div>
+        </div>
+
+        <!-- 第三级 -->
+        <div class="level level3">
+            <div class="node level3" data-level="3"></div>
+            <div class="node level3" data-level="3"></div>
+            <div class="node level3" data-level="3"></div>
+            <div class="node level3" data-level="3"></div>
+            <div class="node level3" data-level="3"></div>
+            <div class="node level3" data-level="3"></div>
+            <div class="node level3" data-level="3"></div>
+            <div class="node level3" data-level="3"></div>
+            <div class="node level3" data-level="3"></div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化连接线
+        function initConnectors() {
+            const nodes = document.querySelectorAll('.node');
+            nodes.forEach(node => {
+                if (node.dataset.level === '1') {
+                    connectNodes(node, node.nextElementSibling?.querySelector('.node'));
+                } else if (node.dataset.level === '2') {
+                    const parent = node.parentElement.previousElementSibling?.querySelector('.node');
+                    connectNodes(parent, node);
+                }
+            });
+        }
+
+        // 创建连接线
+        function connectNodes(startNode, endNode) {
+            if (!startNode || !endNode) return;
+
+            const rect1 = startNode.getBoundingClientRect();
+            const rect2 = endNode.getBoundingClientRect();
+
+            const x1 = rect1.left + rect1.width / 2;
+            const y1 = rect1.bottom;
+            const x2 = rect2.left + rect2.width / 2;
+            const y2 = rect2.top;
+
+            const length = Math.sqrt((x2-x1)*(x2-x1) + (y2-y1)*(y2-y1));
+            const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+
+            const connector = document.createElement('div');
+            connector.className = 'connector';
+            connector.style.width = `${length}px`;
+            connector.style.top = `${y1}px`;
+            connector.style.left = `${x1}px`;
+            connector.style.transform = `rotate(${angle}deg)`;
+
+            document.body.appendChild(connector);
+        }
+
+        // 拖拽功能实现
+        document.querySelectorAll('.drag-tag').forEach(tag => {
+            tag.draggable = true;
+            
+            tag.addEventListener('dragstart', e => {
+                e.dataTransfer.setData('text/plain', e.target.textContent);
+                e.dataTransfer.setData('level', e.target.classList[1]);
+                e.target.style.opacity = '0.5';
+            });
+
+            tag.addEventListener('dragend', e => {
+                e.target.style.opacity = '1';
+            });
+        });
+
+        document.querySelectorAll('.node').forEach(node => {
+            node.addEventListener('dragover', e => {
+                e.preventDefault();
+                node.classList.add('hover');
+            });
+
+            node.addEventListener('dragleave', () => {
+                node.classList.remove('hover');
+            });
+
+            node.addEventListener('drop', e => {
+                e.preventDefault();
+                node.classList.remove('hover');
+                
+                const text = e.dataTransfer.getData('text/plain');
+                const level = e.dataTransfer.getData('level');
+                
+                // 检查层级匹配
+                if (node.dataset.level !== level.replace('level', '')) {
+                    alert('层级不匹配，请拖拽到正确的层级');
+                    return;
+                }
+
+                // 更新节点内容
+                node.textContent = text;
+                node.classList.add(level);
+            });
+        });
+
+        // 初始化连接线
+        initConnectors();
+    </script>
+</body>
+</html>

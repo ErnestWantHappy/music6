@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>校园智能农场控制系统 - 图标美化版</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+
+        body {
+            background: #f8fbf8;
+            padding: 30px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 12px 40px rgba(78, 159, 81, 0.12);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 18px 18px 0 0;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .section {
+            padding: 30px;
+            border-bottom: 2px solid #eef7ed;
+        }
+
+        .section-title {
+            color: #2e7d32;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.4em;
+        }
+
+        .section-title i {
+            font-size: 1.6em;
+            width: 40px;
+            text-align: center;
+            color: #4CAF50;
+        }
+
+        .param-item {
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .param-item label {
+            width: 160px;
+            color: #555;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.05em;
+        }
+
+        .param-item i {
+            font-size: 1.3em;
+            width: 30px;
+            color: #4CAF50;
+        }
+
+        input[type="number"] {
+            width: 100px;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1.05em;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        input[type="number"]:focus {
+            border-color: #4CAF50;
+            box-shadow: 0 0 8px rgba(76, 175, 80, 0.2);
+            outline: none;
+        }
+
+        .rule-list {
+            list-style: none;
+            padding-left: 30px;
+        }
+
+        .rule-list li {
+            margin: 15px 0;
+            padding: 12px 20px;
+            background: #f8fbf8;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: transform 0.2s;
+        }
+
+        .rule-list li:hover {
+            transform: translateX(10px);
+        }
+
+        .rule-list i {
+            font-size: 1.4em;
+            width: 35px;
+            color: #4CAF50;
+        }
+
+        .status-panel {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            padding: 20px 0;
+        }
+
+        .status-item {
+            background: #f8fbf8;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .status-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(78, 159, 81, 0.1);
+        }
+
+        /* 图标颜色设置 */
+        .status-icon {
+            font-size: 36px;
+            margin-bottom: 15px;
+            transition: color 0.3s;
+        }
+        .status-icon.status-on {
+            color: #2196F3; /* 开启时蓝色 */
+        }
+        .status-icon.status-off {
+            color: #FFEB3B; /* 关闭时黄色 */
+        }
+
+        /* 文字状态保持原有颜色 */
+        .status-text .status-on {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        .status-text .status-off {
+            color: #f44336;
+            font-weight: bold;
+        }
+
+        .soil-status {
+            font-size: 0.95em;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #fff5f5;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-seedling"></i> 校园智能菌菇房控制系统</h1>
+            <p>浙教版信息科技五下第二单元整体实验设计</p>
+        </div>
+
+        <!-- 输入环节 -->
+        <div class="section">
+            <h2 class="section-title">
+                <i class="fas fa-pencil-alt"></i>
+                输入：环境参数设置
+            </h2>
+            <div class="param-item">
+                <label><i class="fas fa-thermometer-three-quarters"></i>环境温度：</label>
+                <input type="number" id="temp" value="29"> ℃
+            </div>
+            <div class="param-item">
+                <label><i class="fas fa-tint"></i>土壤水分含量：</label>
+                <input type="number" id="moisture" value="29"> %
+                <span class="soil-status" id="soil-status">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    干燥（≤30%）
+                </span>
+            </div>
+            <div class="param-item">
+                <label><i class="fas fa-sun"></i>光照强度：</label>
+                <input type="number" id="light" value="3000"> Lux
+            </div>
+        </div>
+
+        <!-- 计算环节 -->
+        <div class="section">
+            <h2 class="section-title">
+                <i class="fas fa-cogs"></i>
+                计算：控制规则设定
+            </h2>
+            <ul class="rule-list">
+                <li>
+                    <i class="fas fa-fan"></i>
+                    环境温度 ≥ <input type="number" class="rule-input" value="30">℃ → 启动风扇
+                </li>
+                <li>
+                    <i class="fas fa-fire"></i>
+                    环境温度 &lt; <input type="number" class="rule-input" value="15">℃ → 启动加热器
+                </li>
+                <li>
+                    <i class="fas fa-shower"></i>
+                    土壤水分 &lt; <input type="number" class="rule-input" value="30">% → 启动喷灌
+                </li>
+                <li>
+                    <i class="fas fa-lightbulb"></i>
+                    光照强度 &lt; <input type="number" class="rule-input" value="3000">Lux → 启动补光
+                </li>
+            </ul>
+        </div>
+
+        <!-- 输出环节 -->
+        <div class="section">
+            <h2 class="section-title">
+                <i class="fas fa-chart-bar"></i>
+                输出：设备状态监控
+            </h2>
+            <div class="status-panel">
+                <div class="status-item">
+                    <i class="fas fa-fan status-icon"></i>
+                    <div class="status-text">
+                        风扇状态：
+                        <span id="fan-status" class="status-off">关闭</span>
+                    </div>
+                </div>
+                <div class="status-item">
+                    <i class="fas fa-fire status-icon"></i>
+                    <div class="status-text">
+                        加热器：
+                        <span id="heater-status" class="status-off">关闭</span>
+                    </div>
+                </div>
+                <div class="status-item">
+                    <i class="fas fa-shower status-icon"></i>
+                    <div class="status-text">
+                        喷灌状态：
+                        <span id="water-status" class="status-on">开启</span>
+                    </div>
+                </div>
+                <div class="status-item">
+                    <i class="fas fa-lightbulb status-icon"></i>
+                    <div class="status-text">
+                        补光灯：
+                        <span id="light-status" class="status-off">关闭</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const inputs = document.querySelectorAll('input[type="number"]');
+        const ruleInputs = document.querySelectorAll('.rule-input');
+        
+        // 获取状态元素
+        const statusIcons = {
+            fan: document.querySelector('.fa-fan'),
+            heater: document.querySelector('.fa-fire'),
+            water: document.querySelector('.fa-shower'),
+            light: document.querySelector('.fa-lightbulb')
+        };
+        
+        const statusTexts = {
+            fan: document.getElementById('fan-status'),
+            heater: document.getElementById('heater-status'),
+            water: document.getElementById('water-status'),
+            light: document.getElementById('light-status'),
+            soil: document.getElementById('soil-status')
+        };
+
+        function updateStatus() {
+            const temp = parseInt(document.getElementById('temp').value);
+            const moisture = parseInt(document.getElementById('moisture').value);
+            const light = parseInt(document.getElementById('light').value);
+            const rules = {
+                fan: parseInt(ruleInputs[0].value),
+                heater: parseInt(ruleInputs[1].value),
+                water: parseInt(ruleInputs[2].value),
+                light: parseInt(ruleInputs[3].value)
+            };
+
+            // 更新设备状态
+            updateDevice('fan', temp >= rules.fan);
+            updateDevice('heater', temp < rules.heater);
+            updateDevice('water', moisture < rules.water);
+            updateDevice('light', light < rules.light);
+
+            // 更新土壤状态显示
+            statusTexts.soil.innerHTML = `
+                <i class="fas ${moisture < rules.water ? 'fa-exclamation-triangle' : 'fa-check-circle'}"></i>
+                ${moisture < rules.water ? `干燥（≤${rules.water}%）` : '湿润'}
+            `;
+            statusTexts.soil.style.background = moisture < rules.water ? '#fff5f5' : '#f5fff5';
+            statusTexts.soil.style.color = moisture < rules.water ? '#f44336' : '#4CAF50';
+        }
+
+        function updateDevice(device, isActive) {
+            // 更新图标状态
+            statusIcons[device].classList.remove(isActive ? 'status-off' : 'status-on');
+            statusIcons[device].classList.add(isActive ? 'status-on' : 'status-off');
+            
+            // 更新文字状态
+            statusTexts[device].textContent = isActive ? '开启' : '关闭';
+            statusTexts[device].className = isActive ? 'status-on' : 'status-off';
+        }
+
+        inputs.forEach(input => input.addEventListener('input', updateStatus));
+        ruleInputs.forEach(input => input.addEventListener('input', updateStatus));
+        updateStatus();
+    </script>
+</body>
+</html>

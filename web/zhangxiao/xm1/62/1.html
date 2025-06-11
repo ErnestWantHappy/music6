@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>校园智慧农场控制系统</title>
+    <style>
+        body {
+            font-family: '微软雅黑', sans-serif;
+            background-color: #f0f9eb;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0,100,0,0.1);
+        }
+
+        h1 {
+            color: #2d5a27;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f8fff6;
+            border-radius: 10px;
+            border: 1px solid #cdeac0;
+        }
+
+        .input-group {
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+        }
+
+        label {
+            width: 150px;
+            color: #3c763d;
+            font-weight: bold;
+        }
+
+        input {
+            padding: 8px;
+            border: 1px solid #a3d39c;
+            border-radius: 4px;
+            width: 120px;
+            margin-right: 10px;
+        }
+
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            color: white;
+            width: 80px;
+            text-align: center;
+            display: inline-block;
+        }
+
+        .on {
+            background: #e74c3c;
+        }
+
+        .off {
+            background: #2ecc71;
+        }
+
+        button {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: block;
+            margin: 20px auto;
+            transition: background 0.3s;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #219a52;
+        }
+
+        .info-text {
+            color: #3c763d;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .rule-group {
+            margin: 10px 0;
+            padding: 10px;
+            background: #e8f5e9;
+            border-radius: 5px;
+        }
+        
+        .status-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+        
+        .status-item {
+            text-align: center;
+            width: 30%;
+        }
+        
+        .device-icon {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍟 土豆生长环境控制系统</h1>
+        
+        <div class="info-text">
+            <p><strong>土壤湿度：</strong>土豆喜欢湿润但不积水的土壤，湿度应保持在60%-80%之间。过高会导致根部腐烂，过低则影响生长。</p>
+            <p><strong>温度：</strong>土豆适宜在15℃至25℃的环境中生长。低于15℃生长缓慢，高于25℃可能导致植株早衰。</p>
+            <p><strong>光照：</strong>土豆需要充足的光照，每天至少300 μmol/m²/s的直射阳光。光照不足会影响产量，过强的光照可能导致叶片灼伤。</p>
+            <p>确保这些条件，有助于土豆的健康生长和高产。</p>
+        </div>
+
+        <div class="section">
+            <h3>输入：环境参数设置</h3>
+            <div class="input-group">
+                <label>设定土壤湿度 (%)：</label>
+                <input type="number" id="humidity" min="0" max="100" value="65">
+            </div>
+            <div class="input-group">
+                <label>设定环境温度 (℃)：</label>
+                <input type="number" id="temperature" value="20">
+            </div>
+            <div class="input-group">
+                <label>设定光照强度：</label>
+                <input type="number" id="light" min="0" value="350">
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>计算：控制规则设定</h3>
+            <div class="rule-group">
+                <p>土壤湿度 ≤ <input type="number" id="humidityThreshold" value="60"> → 启动加湿设备</p>
+            </div>
+            <div class="rule-group">
+                <p>环境温度 ≤ <input type="number" id="tempLowThreshold" value="15"> 或 ≥ <input type="number" id="tempHighThreshold" value="25"> → 启动温控设备</p>
+            </div>
+            <div class="rule-group">
+                <p>光照强度 ≤ <input type="number" id="lightThreshold" value="300"> → 启动光照设备</p>
+            </div>
+        </div>
+
+        <button onclick="calculate()">开始调节</button>
+
+        <div class="section">
+            <h3>输出：设备运行状态</h3>
+            <div class="status-container">
+                <div class="status-item">
+                    <div class="device-icon">💧</div>
+                    <div>加湿设备状态：<span id="humidifierStatus" class="status off">关闭</span></div>
+                </div>
+                <div class="status-item">
+                    <div class="device-icon">🌡️</div>
+                    <div>调温设备状态：<span id="heaterStatus" class="status off">关闭</span></div>
+                </div>
+                <div class="status-item">
+                    <div class="device-icon">💡</div>
+                    <div>光照设备状态：<span id="lightStatus" class="status off">关闭</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculate() {
+            // 获取设定值
+            const setHumidity = parseFloat(document.getElementById('humidity').value);
+            const setTemp = parseFloat(document.getElementById('temperature').value);
+            const setLight = parseFloat(document.getElementById('light').value);
+            
+            // 获取阈值
+            const humidityThreshold = parseFloat(document.getElementById('humidityThreshold').value);
+            const tempLowThreshold = parseFloat(document.getElementById('tempLowThreshold').value);
+            const tempHighThreshold = parseFloat(document.getElementById('tempHighThreshold').value);
+            const lightThreshold = parseFloat(document.getElementById('lightThreshold').value);
+
+            // 设备控制逻辑
+            controlDevice('humidifierStatus', setHumidity < humidityThreshold, '加湿设备');
+            controlDevice('heaterStatus', setTemp < tempLowThreshold || setTemp > tempHighThreshold, '调温设备');
+            controlDevice('lightStatus', setLight < lightThreshold, '光照设备');
+            
+            // 显示操作反馈
+            alert("设备状态已更新！");
+        }
+
+        function controlDevice(deviceId, shouldStart, deviceName) {
+            const element = document.getElementById(deviceId);
+            if(shouldStart) {
+                element.textContent = "开启";
+                element.className = "status on";
+                console.log(deviceName + "已启动");
+            } else {
+                element.textContent = "关闭";
+                element.className = "status off";
+                console.log(deviceName + "已关闭");
+            }
+        }
+        
+        // 页面加载时初始化计算
+        window.onload = function() {
+            calculate();
+        };
+    </script>
+</body>
+</html>

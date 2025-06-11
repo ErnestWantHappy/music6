@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文件奇偶校验比较</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            display: flex; /* 使用flex布局 */
+            flex-direction: column; /* 子元素垂直排列 */
+            align-items: center; /* 水平居中 */
+            justify-content: center; /* 垂直居中 */
+            min-height: 100vh; /* 最小高度为视口高度 */
+        }
+
+        header {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 0;
+            text-align: center;
+            width: 100%; /* 让头部宽度占满整个屏幕 */
+        }
+
+        main {
+            padding: 20px;
+            max-width: 600px; /* 设置最大宽度，防止内容过宽 */
+            width: 100%; /* 宽度自适应 */
+            text-align: center; /* 文本内容居中 */
+        }
+
+        section {
+            margin-bottom: 20px;
+        }
+
+        input[type="file"] {
+            padding: 10px;
+            margin: 10px 0;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        #result {
+            margin-top: 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>文件奇偶校验比较</h1>
+    </header>
+    <main>
+        <section>
+            <h2>上传文件</h2>
+            <input type="file" id="file1" accept="*/*">
+            <input type="file" id="file2" accept="*/*">
+            <button onclick="compareParity()">比较奇偶校验</button>
+        </section>
+
+        <section id="result">
+            <p id="parity1"></p>
+            <p id="parity2"></p>
+            <p id="comparison"></p>
+        </section>
+    </main>
+
+    <script>
+        // 获取文件输入框和结果显示区域
+        const fileInput1 = document.getElementById('file1');
+        const fileInput2 = document.getElementById('file2');
+        const parity1Display = document.getElementById('parity1');
+        const parity2Display = document.getElementById('parity2');
+        const comparisonResult = document.getElementById('comparison');
+
+        // 清空结果显示区域
+        function clearResults() {
+            parity1Display.textContent = "";
+            parity2Display.textContent = "";
+            comparisonResult.textContent = "";
+        }
+
+        // 计算文件的奇偶校验值
+        function calculateParity(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const arrayBuffer = event.target.result;
+                    const uint8Array = new Uint8Array(arrayBuffer);
+                    let parity = 0;
+
+                    // 遍历文件的每个字节，计算奇偶校验
+                    for (let i = 0; i < uint8Array.length; i++) {
+                        parity ^= uint8Array[i];
+                    }
+
+                    resolve(parity);
+                };
+                reader.onerror = function(event) {
+                    reject(event.target.error);
+                };
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        // 比较两个文件的奇偶校验值
+        async function compareParity() {
+            clearResults(); // 清空之前的显示结果
+
+            const file1 = fileInput1.files[0];
+            const file2 = fileInput2.files[0];
+
+            if (!file1 || !file2) {
+                comparisonResult.textContent = "请上传两个文件后进行比较！";
+                return;
+            }
+
+            try {
+                const parity1 = await calculateParity(file1);
+                const parity2 = await calculateParity(file2);
+
+                // 显示两个文件的奇偶校验值
+                parity1Display.textContent = `文件1的奇偶校验值: ${parity1}`;
+                parity2Display.textContent = `文件2的奇偶校验值: ${parity2}`;
+
+                // 比较结果
+                if (parity1 === parity2) {
+                    comparisonResult.textContent = "两个文件的奇偶校验值相同！";
+                } else {
+                    comparisonResult.textContent = "两个文件的奇偶校验值不同！";
+                }
+            } catch (error) {
+                comparisonResult.textContent = "发生错误：" + error.message;
+            }
+        }
+    </script>
+</body>
+</html>

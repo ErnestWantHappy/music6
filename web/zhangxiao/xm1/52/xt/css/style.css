@@ -1,0 +1,71 @@
+body {
+    background: transparent;
+}
+.topic{
+    position: absolute;
+    top: 0%;
+    left: 0%;
+    width: 100%;
+    height: 100%;
+
+    border-radius: 3vw;
+}
+
+
+.cc{width: 100%;position: absolute;top: 0;left: 0;z-index: 5;display: none;pointer-events: none;}
+
+.cc img{width: 100%;}
+
+.ul1{display: none;}
+
+.ul1 li{width: 52%;position:absolute;top: 90%;left: 24%; height:4vw; list-style:none;}
+
+
+.scale_panel{width:100%;position:relative; left:0px;top:0px;height: 100%;}
+
+
+.scale_panel .r{float:right;}
+
+.scale span{
+	background:#27b2d5; 
+	width:calc(4vw - 8px);
+	height:calc(4vw - 8px); 
+	position:absolute; 
+	left:0px;
+	top:0px;
+	cursor:pointer;
+    border-radius: 50%;
+}
+.scale{ background-color: #fff;  width: 100%; height: 100%; position: relative; border-radius: 30px; border: 4px solid #005173;overflow: hidden;}
+
+.scale div{ background: #3BE3FF; width: 0px; position: absolute; height: 100%; width: 0; left: 0; bottom: 0; border-radius: 30px 0 0 30px;}
+
+.scale div::after{content: '';display: block;width:calc(4vw - 8px);height:calc(4vw - 8px); background: #3BE3FF;position: absolute;top: 0;right:  calc(-4vw  + 10px);border-radius:  0  30px  30px 0;}
+
+#title{display: block; position: absolute;bottom: 110%;left: 50%;font-size: 2vw;color: #fff;font-weight: bold;}
+
+#title2{display: block; position: absolute;width: 8vw;text-align: center; top: 43%;left: 44%;font-size: 2vw;color: #fff;font-weight: bold;}
+
+
+
+.chongzhi{display: none;}
+
+.anniu{right: 8%;bottom: 15%;}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

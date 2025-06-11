@@ -1,0 +1,145 @@
+nTxDAVvODuzjGZ99lprriVpP
+qYIRNuu39VGHKwyE7Q8VawrNXxUWYkk6
+S43780
+
+from mpython import *
+
+# 在全局变量区域添加以下变量
+answer_lines = []
+current_page = 1
+total_pages = 1
+
+# 在按钮A事件处理函数上方添加显示函数
+def show_answer_page():
+    global current_page, total_pages
+    oled.fill(0)
+    
+    # 计算显示范围 (OLED屏幕最多显示4行，每行16字符)
+    start_line = (current_page - 1) * 4
+    end_line = min(start_line + 4, len(answer_lines))
+    
+    # 逐行显示内容
+    for i in range(start_line, end_line):
+        line = answer_lines[i][:16]  # 截取每行前16个字符
+        oled.DispChar(line, 0, (i - start_line) * 16)
+    
+    # 显示页码（右下角）
+    # oled.DispChar(f"{current_page}/{total_pages}", 96, 48)
+    oled.show()
+
+# 修改按钮A/B的处理函数（替换原有空函数）
+def on_button_a_pressed(_):
+    global current_page
+    if current_page > 1:
+        current_page -= 1
+        show_answer_page()
+
+def on_button_b_pressed(_):
+    global current_page, total_pages
+    if current_page < total_pages:
+        current_page += 1
+        show_answer_page()
+
+
+button_a.event_pressed = on_button_a_pressed
+button_b.event_pressed = on_button_b_pressed
+import network
+
+my_wifi = wifi()
+
+my_wifi.connectWiFi('xixi', '12345678')
+
+import audio
+
+def Get_asr_start():
+    audio.recorder_init(i2c)
+    audio.record("temp.wav", 2)
+    audio.recorder_deinit()
+
+import urequests
+
+import json
+
+import machine
+
+import ubinascii
+
+def Get_asr_result_discern(filename):
+    _response = urequests.post("http://119.23.66.134:8085/file_upload",
+        files={"file":(filename, "audio/wav")},
+        params={"appid":"1", "mediatype":"2", "deviceid":ubinascii.hexlify(machine.unique_id()).decode().upper()})
+    rsp_json = _response.json()
+    _response.close()
+    if "text" in rsp_json:
+        return rsp_json["text"]
+    elif "Code" in rsp_json:
+        return "."
+    else:
+        return rsp_json
+
+import urequests
+import json
+import time
+import random
+
+def mPythonChatbot(client_id,client_secret,chatbot_id,query):
+   baidu_chatbot_result = ""
+   host = "https://aip.baidubce.com/oauth/2.0/token?grant_type=client_credentials&client_id={}&client_secret={}".format(client_id, client_secret)
+   response = urequests.get(host)
+   SYS_CHAT_HIST = ["你好","你也好啊","今天天气怎样","还不错,阳光明媚"]
+   access_token = response.json()["access_token"]
+   #随机生成用户id
+   random.seed(time.ticks_cpu())
+   user_id = str(random.randint(1, 10000))
+   api_url = "https://aip.baidubce.com/rpc/2.0/unit/service/chat?access_token="+ access_token
+   req = {
+       "log_id":"mPythonChatbot_"+user_id,
+       "version":"2.0",
+       "service_id":chatbot_id,
+       "session_id":"",
+       "request":{
+           "query":query,
+           "user_id":user_id,
+           },
+       "dialog_state":{
+       "contexts":{
+           "SYS_REMEMBERED_SKILLS":[""],
+           "SYS_PRESUMED_HIST": [],
+           "SYS_CHAT_HIST": SYS_CHAT_HIST.append(query)
+           }
+       }
+   }
+   headers = {"content-type": "application/json"}
+   req = json.dumps(req).encode("utf8")
+   try:
+       response = urequests.post(api_url, data=req , headers=headers)
+       parsed = response.json()
+       baidu_chatbot_result = parsed["result"]["response_list"][0]["action_list"][0]["say"]
+   except:
+       baidu_chatbot_result = ""
+   time.sleep_ms(200)
+   return baidu_chatbot_result;
+
+import time
+
+def on_touchpad_p_pressed(_):
+    global result
+    oled.fill(0)
+    Get_asr_start()
+    get_asr_result_discern = Get_asr_result_discern("temp.wav")
+    result = '无'
+
+    baidu_chatbot_result = mPythonChatbot('nTxDAVvODuzjGZ99lprriVpP', 'qYIRNuu39VGHKwyE7Q8VawrNXxUWYkk6', 'S43780',get_asr_result_discern)
+    time.sleep_ms(50)
+    result = baidu_chatbot_result
+    answer_lines = str(result).split('\n')  # 分割为多行
+    total_pages = (len(answer_lines) + 3) // 4  # 计算总页数
+    current_page = 1
+    show_answer_page()
+
+touchpad_p.event_pressed = on_touchpad_p_pressed
+oled.DispChar(str('连接无线中'), 0, 0, 1)
+oled.show()
+oled.DispChar(str('连接成功，按下P与ai对话'), 0, 0, 1)
+oled.show()
+

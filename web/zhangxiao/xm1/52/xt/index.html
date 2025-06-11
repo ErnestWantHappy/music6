@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="format-detection" content="telephone=no">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <title>练习</title>
+</head>
+
+<body>
+    <div class="gameBox">
+        <div>
+            <img class="topic" src="images/1.png" alt="">
+            <img class="cc" src="images/2.png" alt="">
+
+            <span id="title2">0%</span>
+            <ul class="ul1">
+                <li>
+                    <span id="title">0%</span>
+                    <div class="scale_panel">
+                        <div class="scale" id="bar">
+                            <div></div>
+                            <span id="btn"></span>
+                        </div> 
+                    </div> 
+                </li>
+            </ul>
+           
+            <div class="anniu alltime  ksmn">
+                <img src="../pics/btn_l.png" alt="">
+                <img src="../pics/btn_h.png" alt="">
+                <img src="../pics/ksmn.png" alt="">
+            </div>
+
+            <div class="anniu alltime  chongzhi">
+                <img src="../pics/btn_l.png" alt="">
+                <img src="../pics/btn_h.png" alt="">
+                <img src="../pics/chongzhi.png" alt="">
+            </div>
+        </div>
+    </div>
+   
+</body>
+<script src="../js/jquery.min.js"></script>
+<script>
+    $(function () {
+
+
+
+       
+
+
+
+        scale=function (btn,bar,title,title2){
+            this.btn=document.getElementById(btn);
+            this.bar=document.getElementById(bar);
+            this.title=document.getElementById(title);
+            this.title2=document.getElementById(title2);
+            this.step=this.bar.getElementsByTagName("DIV")[0];
+            this.init();
+        };
+
+        
+        scale.prototype={
+            init:function (){
+                var f=this,g=document,b=window,m=Math;
+                f.btn.onmousedown=function (e){
+                    var x=(e||b.event).clientX;
+                    var l=this.offsetLeft;
+                    var max=f.bar.offsetWidth-this.offsetWidth;
+                    g.onmousemove=function (e){
+                        var thisX=(e||b.event).clientX;
+                        var to=m.min(max,m.max(-2,l+(thisX-x)));
+                        f.btn.style.left=to+'px';
+                        f.ondrag(m.round(m.max(0,to/max)*100),to);
+                        b.getSelection ? b.getSelection().removeAllRanges() : g.selection.empty();
+                    };
+                    g.onmouseup=new Function('this.onmousemove=null');
+                };
+
+                
+            },
+            ondrag:function (pos,x){
+                this.step.style.width=Math.max(0,x)+'px';
+                this.title.innerHTML=pos+'%';
+                title2.innerHTML=pos+'%';
+
+                // console.log(pos);
+
+                if(pos<=10){
+                    $('.cc').stop(true,false).show();
+                }
+
+                if(pos>=30){
+                    $('.cc').stop(true,false).hide();
+                }
+
+            }
+        }
+
+
+        new scale('btn','bar','title');
+
+        function chushihua(){
+
+            $('#title').html("50%");
+            $('#title2').html("50%");
+            $('.scale div').css({width:'50%'});
+            $('.scale span').css({left:'calc(50% + 8px)'});
+            $('.cc').hide();
+
+        }
+
+        chushihua();
+
+
+
+
+        $('.ksmn').on('click',function(){
+            $('.ksmn').hide();
+            $('.ul1').show();
+            $('.chongzhi').show();
+        })
+
+
+        $('.chongzhi').on('click',function(){
+            $('.ksmn').show();
+            $('.ul1').hide();
+            $('.chongzhi').hide();
+            chushihua();
+        })
+
+       
+    })
+
+
+
+</script>
+
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>特殊编码图像还原验证</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            display: flex;
+            gap: 50px;
+            margin: 20px;
+        }
+        .code-area {
+            background: #f0f0f0;
+            padding: 20px;
+            border-radius: 5px;
+        }
+        .color-picker {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .color-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(10, 30px);
+            gap: 1px;
+            border: 2px solid #333;
+            padding: 5px;
+        }
+        .pixel {
+            width: 30px;
+            height: 30px;
+            border: 1px solid #ddd;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .highlight {
+            border: 2px solid red !important;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            cursor: pointer;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+        #status {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h2>编码图像还原验证系统</h2>
+    
+    <div class="color-picker">
+        <div class="color-item">
+            <input type="color" id="color00" value="#ffffff" data-code="00">
+            <label>00（白色）</label>
+        </div>
+        <div class="color-item">
+            <input type="color" id="color01" value="#87ceeb" data-code="01">
+            <label>01（浅蓝）</label>
+        </div>
+        <div class="color-item">
+            <input type="color" id="color02" value="#00008b" data-code="02">
+            <label>02（深蓝）</label>
+        </div>
+        <div class="color-item">
+            <input type="color" id="color03" value="#ffc0cb" data-code="03">
+            <label>03（粉红）</label>
+        </div>
+        <div class="color-item">
+            <input type="color" id="color04" value="#ffff00" data-code="04">
+            <label>04（黄色）</label>
+        </div>
+        <div class="color-item">
+            <input type="color" id="color05" value="#00bfff" data-code="05">
+            <label>05（天蓝）</label>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="code-area">
+            <h3>原始编码：</h3>
+            <pre>00000001010101000000
+00000102020202010000
+00010203020402020100
+01020203020404020201
+01020203020404020201
+01020202020402050201
+01020205050505020201
+00010202050505020100
+00000102020202010000
+00000001010101000000</pre>
+        </div>
+
+        <div>
+            <h3>还原画布（10×10）</h3>
+            <div class="grid" id="canvas"></div>
+            <button onclick="verify()">验证结果</button>
+            <div id="status"></div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化参数
+        const originalCode = [
+            "00000001010101000000",
+            "00000102020202010000", 
+            "00010203020402020100",
+            "01020203020404020201",
+            "01020203020404020201",
+            "01020202020402050201",
+            "01020205050505020201",
+            "00010202050505020100",
+            "00000102020202010000",
+            "00000001010101000000"
+        ];
+        
+        let selectedColor = '#ffffff';
+        let selectedCode = '00';
+        let userMatrix = Array(10).fill().map(() => Array(10).fill('00'));
+        let correctMatrix = parseOriginalCode();
+
+        // 解析原始编码
+        function parseOriginalCode() {
+            return originalCode.map(row => {
+                return row.match(/.{2}/g).slice(0, 10); // 每行取前10个代码
+            });
+        }
+
+        // 初始化画布
+        function initCanvas() {
+            const canvas = document.getElementById('canvas');
+            canvas.innerHTML = '';
+            
+            for(let y = 0; y < 10; y++) {
+                for(let x = 0; x < 10; x++) {
+                    const pixel = document.createElement('div');
+                    pixel.className = 'pixel';
+                    pixel.dataset.x = x;
+                    pixel.dataset.y = y;
+                    pixel.style.backgroundColor = '#ffffff';
+                    pixel.addEventListener('click', () => paintPixel(x, y));
+                    canvas.appendChild(pixel);
+                }
+            }
+        }
+
+        // 颜色选择事件
+        document.querySelectorAll('input[type="color"]').forEach(input => {
+            input.addEventListener('input', (e) => {
+                if(e.target.parentElement.classList.contains('selected')) {
+                    selectedColor = e.target.value;
+                    selectedCode = e.target.dataset.code;
+                }
+            });
+        });
+
+        // 点击颜色选择器
+        document.querySelectorAll('.color-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.color-item').forEach(i => i.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedColor = this.querySelector('input').value;
+                selectedCode = this.querySelector('input').dataset.code;
+            });
+        });
+
+        // 绘制像素
+        function paintPixel(x, y) {
+            const pixel = document.querySelector(`.pixel[data-x="${x}"][data-y="${y}"]`);
+            pixel.style.backgroundColor = selectedColor;
+            userMatrix[y][x] = selectedCode;
+        }
+
+        // 验证结果
+        function verify() {
+            let correctCount = 0;
+            const pixels = document.querySelectorAll('.pixel');
+            
+            correctMatrix.forEach((row, y) => {
+                row.forEach((code, x) => {
+                    const index = y * 10 + x;
+                    if(userMatrix[y][x] === code) {
+                        correctCount++;
+                        pixels[index].classList.remove('highlight');
+                    } else {
+                        pixels[index].classList.add('highlight');
+                    }
+                });
+            });
+
+            const accuracy = ((correctCount / 100) * 100).toFixed(1);
+            document.getElementById('status').innerHTML = `
+                正确像素：${correctCount}/100<br>
+                准确率：${accuracy}%
+            `;
+        }
+
+        // 初始化
+        initCanvas();
+        document.querySelector('.color-item').classList.add('selected');
+    </script>
+</body>
+</html>

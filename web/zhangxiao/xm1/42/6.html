@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>运动会报名结果</title>
+    <!-- 引入二维码生成库 -->
+    <script src="https://cdn.staticfile.org/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .error {
+            color: red;
+            display: none;
+            font-size: 14px;
+        }
+        #result {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        #qrcode-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px; /* 二维码和图片之间的间距 */
+            margin-top: 20px;
+        }
+        #qrcode canvas, .additional-image img {
+            width: 200px; /* 设置图片和二维码的宽度 */
+            height: 200px; /* 设置图片和二维码的高度 */
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        #viewBirthdayButton {
+            display: block;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>运动会报名结果</h2>
+        <form id="infoForm">
+            <!-- 身份证号输入 -->
+            <div class="form-group">
+                <label for="idCard">身份证号：</label>
+                <input type="text" id="idCard" placeholder="请输入身份证号" required>
+                <div class="error" id="idError">身份证格式错误！</div>
+            </div>
+
+            <!-- 体育选项选择 -->
+            <div class="form-group">
+                <label for="sport">体育选项：</label>
+                <select id="sport">
+                    <option value="1">1：100米</option>
+                    <option value="2">2：400米</option>
+                    <option value="3">3：跳高</option>
+                    <option value="4">4：跳远</option>
+                    <option value="5">5：铅球</option>
+                </select>
+            </div>
+
+            <!-- 年级信息输入 -->
+            <div class="form-group">
+                <label for="grade">年级：</label>
+                <select id="grade">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                </select>
+            </div>
+
+            <!-- 班级信息输入 -->
+            <div class="form-group">
+                <label for="className">班级：</label>
+                <select id="className">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                </select>
+            </div>
+
+            <!-- 学号输入 -->
+            <div class="form-group">
+                <label for="studentId">学号：</label>
+                <input type="text" id="studentId" placeholder="请输入学号" required>
+                <div class="error" id="studentIdError">学号不能为空！</div>
+            </div>
+
+            <!-- 提交按钮 -->
+            <button type="submit">提交</button>
+        </form>
+
+        <!-- 结果显示区域 -->
+        <div id="result">
+            <h3>报名结果：</h3>
+            <p>出生日期：<span id="birthday"></span></p>
+            <button id="viewBirthdayButton">查看详细出生日期</button>
+            <p>性别：<span id="gender"></span></p>
+            <p>报名序号：<span id="registrationNumber"></span></p>
+            <div id="qrcode-container">
+                <div id="qrcode"></div>
+                <div class="additional-image">
+                    <img src="er.png" alt="额外图片" id="additionalImage">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 表单提交事件
+        document.getElementById('infoForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // 清除错误提示
+            document.querySelectorAll('.error').forEach(el => el.style.display = 'none');
+
+            // 获取输入值
+            const idCard = document.getElementById('idCard').value;
+            const studentId = document.getElementById('studentId').value;
+
+            // 身份证验证
+            if (!validateIdCard(idCard)) {
+                document.getElementById('idError').style.display = 'block';
+                return;
+            }
+
+            // 学号验证
+            if (!studentId) {
+                document.getElementById('studentIdError').style.display = 'block';
+                return;
+            }
+
+            // 显示结果
+            showResult(idCard, studentId);
+        });
+
+        // 身份证验证函数
+        function validateIdCard(id) {
+            const reg = /^[1-9]\d{5}(19|20)\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{3}[\dX]$/i;
+            if (!reg.test(id)) return false;
+
+            // 校验日期合法性
+            const year = id.substr(6, 4);
+            const month = id.substr(10, 2);
+            const day = id.substr(12, 2);
+            const date = new Date(year + '-' + month + '-' + day);
+            return date.getFullYear() == year &&
+                   (date.getMonth() + 1) == month &&
+                   date.getDate() == day;
+        }
+
+        // 显示结果并生成二维码
+        function showResult(idCard, studentId) {
+            // 解析出生日期
+            const birthday = idCard.substr(6, 4) + '-' +
+                             idCard.substr(10, 2) + '-' +
+                             idCard.substr(12, 2);
+
+            // 解析性别（奇数为男，偶数为女）
+            const genderCode = idCard.substr(16, 1);
+            const gender = genderCode % 2 ? '男' : '女';
+
+            // 生成报名序号
+            const grade = document.getElementById('grade').value;
+            const className = document.getElementById('className').value;
+            const sport = document.getElementById('sport').value;
+            const registrationNumber = `${grade}${className}${studentId}${sport}`;
+
+            // 显示信息
+            document.getElementById('birthday').textContent = birthday;
+            document.getElementById('gender').textContent = gender;
+            document.getElementById('registrationNumber').textContent = registrationNumber;
+            document.getElementById('infoForm').style.display = 'none';
+            document.getElementById('result').style.display = 'block';
+
+            // 生成二维码内容
+            const qrContent = registrationNumber;
+
+            // 生成二维码
+            new QRCode(document.getElementById('qrcode'), {
+                text: qrContent,
+                width: 200,
+                height: 200
+            });
+        }
+
+        // 查看详细出生日期
+        document.getElementById('viewBirthdayButton').addEventListener('click', function() {
+            const idCard = document.getElementById('idCard').value;
+            const year = idCard.substr(6, 4);
+            const month = idCard.substr(10, 2);
+            const day = idCard.substr(12, 2);
+
+            alert(`详细出生日期：\n年：${year}\n月：${month}\n日：${day}`);
+        });
+    </script>
+</body>
+</html>

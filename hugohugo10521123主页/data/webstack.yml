@@ -1,0 +1,332 @@
+---
+
+- taxonomy: 课堂辅助应用
+  icon: fa-lightbulb-o
+  list: 
+    - term: 平台
+      links:
+        - title: 打字平台
+          logo: assets/images/logos/producthunt.png
+          url: http://10.52.1.92/
+          description: 先来打字五分钟
+    - term: 小学实用工具
+      links:
+        - title: 小学信息科技实验教学导航
+          logo: assets/images/logos/xiaoxueshiyan.png
+          url: http://10.52.1.123:3003/
+          description: 由张老师集成的小学全部实验工具
+    - term: 七年级实用工具
+      links:
+        - title: 七上第7课邮件系统
+          logo: assets/images/logos/producthunt.png
+          url: http://10.52.1.123:3002/
+          description: 管理员admin,学生st01-st25,密码123456
+        - title: 七上第10课
+          logo: assets/images/logos/producthunt.png
+          url: http://10.52.1.123:3000/
+          description: 自制小型网络的搭建辅助应用
+        - title: 七下第5课
+          logo: assets/images/logos/producthunt.png
+          url: http://cli.im/
+          description: 草料二维码生成器
+        - title: 七下第11课
+          logo: assets/images/logos/producthunt.png
+          url: http://10.52.1.123:3006/
+          description: 物联网数据的发送流程示意图
+      
+    - term: 八年级实用工具
+      links:
+        - title: 八下第6课
+          logo: assets/images/logos/8-6.png
+          url: https://www.ttson.cn/
+          description: 文字转语言工具
+        - title: 八下第7课
+          logo: assets/images/logos/Pttrns.png
+          url: http://10.52.1.123:3001/
+          description: 自制图像识别应用
+
+- taxonomy: 学生实用免登录工具
+  icon: fa-star
+  links: 
+    - title: 当贝ai
+      logo: assets/images/logos/dangbei.png
+      url: https://ai.dangbei.com/
+      description: 学生使用deepseek和通义千问。
+    - title: 问小白ai
+      logo: assets/images/logos/wenxiaobai.png
+      url: https://www.wenxiaobai.com/
+      description: 学生使用deepseek。
+    - title: 象山AI
+      logo: assets/images/logos/producthunt.png
+      url: http://10.52.1.124/chat/D3bSGCRWkFzdH0Si
+      description: 基于dify的象山自制ai
+    - title: 多人协作平台
+      logo: assets/images/logos/xiezuo.png
+      url: http://10.52.1.123:3005/
+      description: 管理员账号1733472703@qq.com,密码123456
+    - title: 多人协作绘图平台
+      logo: assets/images/logos/producthunt.png
+      url: https://excalidraw.com/#room=94af8476dc1fbe1c1ee6,Q2rmzVzT7U9zwCAX2H9yLQ
+      description: 免登录多人协作绘图平台
+    - title: 百度AI图片工具
+      logo: assets/images/logos/baidu.png
+      url: https://image.baidu.com/
+      description: 学生使用百度AI图片工具
+    - title: 豆包
+      logo: assets/images/logos/doubao.png
+      url: https://www.doubao.com/
+      description: 可以对话和生成图片
+    - title: raphael绘图
+      logo: assets/images/logos/raphael.png
+      url: https://raphael.app/zh
+      description: 免登录无限制生成图片
+    - title: 编程游戏
+      logo: assets/images/logos/youxibiancheng.png
+      url: https://hourofcode.com/cn/zh/learn
+      description: 学生游戏化学习编程
+    - title: OJ
+      logo: assets/images/logos/oj.png
+      url: https://hourofcode.com/cn/zh/learn
+      description: 假邮箱就可以注册登录
+    
+    
+- taxonomy: 信息教师必点
+  icon: fa-thumbs-up
+  list: 
+    - term: AI网站
+      links:
+        - title: DeepSeek
+          logo: assets/images/logos/deepseek.png
+          url: https://chat.deepseek.com/
+          description: 国产之王，无需多言
+        - title: Kimi
+          logo: assets/images/logos/kimi.png
+          url: https://kimi.moonshot.cn/
+          description: 帮你做个通用PPT
+        - title: 通义千问
+          logo: assets/images/logos/tongyi.png
+          url: https://tongyi.aliyun.com/qianwen/
+          description: 写作的一把好手
+        - title: 秘塔AI搜索
+          logo: assets/images/logos/mita.png
+          url: https://metaso.cn/
+          description: 用dp帮你全网搜索资料
+        - title: 秘塔AI学习
+          logo: assets/images/logos/mita.png
+          url: https://metaso.cn/study
+          description: 学习神器
+        - title: 百度智能云千帆APPBuilder
+          logo: assets/images/logos/baidu.png
+          url: https://console.bce.baidu.com/ai_apaas/personalSpace/app
+          description: 自主规划Agent(打字题助手)和工作流(课后AI练习)
+        - title: 百度智能云控制台
+          logo: assets/images/logos/baidu.png
+          url: https://console.bce.baidu.com/ai/#/ai/intelligentwriting/app/list
+          description: 申请APIKEY和secretkey
+        - title: 百度UNIT闲聊机器人
+          logo: assets/images/logos/baidu.png
+          url: https://ai.baidu.com/unit/v2#/myrobot
+          description: 申请机器人的id
+        - title: 大模型排行榜
+          logo: assets/images/logos/bangdan.png
+          url: https://lmarena.ai/
+          description: AI的排行榜
+        - title: 免费ai配音
+          logo: assets/images/logos/noiz.png
+          url: https://noiz.ai/landing
+          description: 免费ai配音
+        - title: 免费视频
+          logo: assets/images/logos/viggle.png
+          url: https://www.viggle.ai/home-gallery
+          description: 将视频的人物替换为图片的人物
+        - title: 即梦AI
+          logo: assets/images/logos/jimeng.png
+          url: https://jimeng.jianying.com/ai-tool/home
+          description: 生成图片
+
+    - term: 百宝箱（全是宝藏）
+      links:
+        - title: 中小学信息科技学习平台
+          logo: assets/images/logos/xuexinxi.png
+          url: https://xxkj.zjer.cn/home/index
+          description: 还不知道咋用
+        - title: 国测平台
+          logo: assets/images/logos/producthunt.png
+          url: https://eachina.changyan.cn/portalweb/index.html
+          description: 国测平台
+        - title: 文叔叔
+          logo: assets/images/logos/producthunt.png
+          url: https://www.wenshushu.cn/records
+          description: 文件传输助手
+        - title: 办公人导航
+          logo: assets/images/logos/bangong.png
+          url: https://www.bgrdh.com/
+          description: 数不清的工具，请务必将里面特实用的工具分享给我！！!
+        - title: PDF免费工具大全
+          logo: assets/images/logos/pdfgongju.png
+          url: https://tools.pdf24.org/zh/
+          description: 涵盖pdf的各种工具，重点是免费！！！
+        - title: 图像压缩大师
+          logo: assets/images/logos/yasuo.png
+          url: https://imagecompressor.com/
+          description: 重点依然是好用还免费
+        - title: tinypng
+          url: https://tinypng.com/
+          logo: assets/images/logos/tinypng.png
+          description: 图像压缩转换神器
+        - title: ezgif
+          url: https://ezgif.com
+          logo: assets/images/logos/ezgif.png
+          description: 制作gif动图
+        - title: 刘志进音乐下载神器
+          logo: assets/images/logos/liuzhijin.png
+          url: https://music.liuzhijin.cn/
+          description: 各大平台的音乐下载神器
+        - title: excel转换工具
+          logo: assets/images/logos/excel.png
+          url: https://products.aspose.app/cells/zh/conversion
+          description: 将你心爱的excel转成各种格式
+        - title: b站视频下载
+          logo: assets/images/logos/bili.png
+          url: https://snapany.com/zh/bilibili
+          description: 下就完事了
+        - title: goqr
+          url: http://goqr.me/
+          logo: assets/images/logos/goqr.png
+          description: 二维码生成工具
+        - title: 常用软件下载
+          url: https://www.soon321.com/
+          logo: assets/images/logos/producthunt.png
+          description: 正在输入描述
+        
+     
+    - term: 编程学习
+      links:
+        - title: 菜鸟教程
+          url: https://www.runoob.com/
+          logo: assets/images/logos/cainiao.png
+          description: 让自己不再是菜鸟！！！
+        - title: W3Cschool
+          url: https://www.w3school.com.cn/
+          logo: assets/images/logos/w3c.png
+          description: 领先的 Web 技术教程 - 全部免费
+        - title: 慕课网
+          url: https://www.imooc.com/
+          logo: assets/images/logos/imooc.png
+          description: 程序员的梦工厂（有UI课程）
+        - title: 掌控版开发教程
+          logo: assets/images/logos/zhangkong.png
+          url: https://mpythonsoftware.readthedocs.io/zh/master/
+          description: 掌控板开发
+
+
+      
+- taxonomy: 素材资源
+  icon: fa-thumbs-up
+  links:
+        - title: iconfont
+          logo: assets/images/logos/iconfont.png
+          url: http://www.iconfont.cn/
+          description: 阿里巴巴矢量图标库
+        - title: 优品PPT
+          url: http://www.ypppt.com/
+          logo: assets/images/logos/ypppt.png
+          description: 高质量的模版，而且还有PPT图表，PPT背景图等资源
+        - title: 21世纪教育网
+          url: https://passport.21cnjy.com/
+          logo: assets/images/logos/21jiaoyu.png
+          description: 老师必用，无需多说
+        - title: Pexels
+          url: https://www.pexels.com/zh-cn/
+          logo: assets/images/logos/pexels.png
+          description: 免费素材图片，可以在任何地方使用。免费素材图片，可以在任何地方使用。
+
+- taxonomy: 教师通用网站
+  icon: fa-thumbs-up
+  links:
+        - title: 象山教育云盘
+          logo: assets/images/logos/xsyunpan.png
+          url: https://yun.xsedu.net.cn/#/
+          description: 存放老师的资料
+        - title: 象山科教网
+          url: https://jky.xsedu.net.cn/
+          logo: assets/images/logos/xskejiao.png
+          description: 象山县教科研网，发布各种信息 
+        - title: 教师培训管理平台
+          url: https://pxglpt.zjedu.gov.cn/Login.aspx
+          logo: assets/images/logos/peixun.png
+          description: 教师培训管理平台,有学分要求
+        - title: 国家中小学智慧教育平台
+          url: https://basic.smartedu.cn/
+          logo: assets/images/logos/zxzhihui.png
+          description: 教师寒暑假研修
+        - title: 全国专业技术人员资格考试报名服务平台
+          url: https://zg.cpta.com.cn/examfront/login/saveLogin.htm#
+          logo: assets/images/logos/quanguobaoming.png
+          description: 社工报名网站
+        - title: 浙江万里学院非学历培训平台
+          url: https://fxl.zwu.edu.cn/mizar/studentspace/study/listStuding.do
+          logo: assets/images/logos/wanli.png
+          description: 社工培训网站
+        - title: 宁波网络图书馆
+          url: https://elib.nblib.cn/SSO/main/main.jsp
+          logo: assets/images/logos/nbtushu.png
+          description: 热爱读书，无法自拔  
+        - title: 灯塔系统学校端
+          url: https://school.lighthouse.ren/
+          logo: assets/images/logos/dengta.png
+          description: 初中教师期末必定打开
+        - title: Seed平台
+          url: https://seed.bnu.edu.cn/tree/index.html
+          logo: assets/images/logos/seed.png
+          description: 学生综合评价与发展平台
+        
+      
+- taxonomy: 大目湾专用
+  icon: fa-newspaper-o
+  links: 
+    - title: 课堂点名系统
+      logo: assets/images/logos/producthunt.png
+      url: http://10.52.27.184:8002/
+      description: 一起来体验学生的噩梦吧哈哈哈
+    - title: 大目湾官网
+      logo: assets/images/logos/producthunt.png
+      url: http://www.dmwschool.cn/default.aspx
+      description: 正在输入描述
+        
+- taxonomy: 郑老师专用
+  icon: fa-lightbulb-o
+  list: 
+    - term: 郑老师常用网站
+      links:
+        - title: 谷歌AI-Gemini
+          logo: assets/images/logos/gemini.png
+          url: https://gemini.google.com/app/
+          description: 最强AI，需要出国使用
+        - title: Gammas PPT神器
+          logo: assets/images/logos/gammas.png
+          url: https://gamma.app/
+          description: 生成PPT
+        - title: 倍思教务
+          logo: assets/images/logos/beisi.png
+          url: https://jw.basejy.com/#/
+          description: 成绩分析系统
+        - title: Dify
+          logo: assets/images/logos/producthunt.png
+          url: http://10.52.1.124/apps
+          description: 大语言模型开发
+        - title: b站金知奖
+          logo: assets/images/logos/jin.png
+          url: https://www.bilibili.com/festival/jzj2023?bvid=BV1ph4y1g75E&spm_id_from=333.999.0.0
+          description: 拓展课专用
+        - title: 科学上网
+          logo: assets/images/logos/kexue.png
+          url: https://dokidokiweb.com/
+          description: 出国必备
+      
+    - term: 休闲时刻
+      links:
+        - title: VIDHUB
+          logo: assets/images/logos/producthunt.png
+          url: https://vidhub.link/
+          description: video

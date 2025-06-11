@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>校园农场智能加湿系统</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+        #farm {
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(#87CEEB, #90EE90);
+            position: relative;
+        }
+        .field {
+            position: absolute;
+            background: rgba(139, 69, 19, 0.8);
+            border-radius: 15px;
+        }
+        #field1 { width: 200px; height: 120px; bottom: 100px; left: 50px; }
+        #field2 { width: 200px; height: 120px; bottom: 100px; right: 50px; }
+        .crop {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: #7CFC00;
+            border-radius: 50%;
+            animation: grow 2s infinite alternate;
+        }
+        #controlPanel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+        .key-hint {
+            position: fixed;
+            bottom: 30px;
+            padding: 15px 25px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.2);
+            font-size: 18px;
+            font-weight: bold;
+            z-index: 100;
+        }
+        .left-hint {
+            left: 30px;
+            border: 3px solid #4CAF50;
+            color: #2E7D32;
+        }
+        .right-hint {
+            right: 30px;
+            border: 3px solid #2196F3;
+            color: #1565C0;
+        }
+        @keyframes grow {
+            from { transform: scale(0.9); }
+            to { transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="key-hint left-hint">按下A键 快速加湿 (+8% in 2秒)</div>
+    <div class="key-hint right-hint">按下B键 智能恒湿模式 (60%)</div>
+    
+    <div id="farm">
+        <div id="controlPanel">
+            <h2>智能加湿系统</h2>
+            <p>当前湿度：<span id="humidityValue">50.0</span>%</p>
+            <p>系统状态：<span id="status">待机中</span></p>
+        </div>
+        <div class="field" id="field1">
+            <div class="crop" style="left: 30px; bottom: 20px;"></div>
+            <div class="crop" style="right: 30px; bottom: 20px;"></div>
+        </div>
+        <div class="field" id="field2">
+            <div class="crop" style="left: 30px; bottom: 20px;"></div>
+            <div class="crop" style="right: 30px; bottom: 20px;"></div>
+        </div>
+    </div>
+
+    <script>
+        // 系统状态变量
+        let humidity = 50;
+        let naturalDecreaseInterval;
+        let aTimer;
+        let isSmartModeActive = false;
+        const humidityElement = document.getElementById('humidityValue');
+        const statusElement = document.getElementById('status');
+        const targetHumidity = 60; // 目标湿度
+        const adjustRate = 0.8; // 智能模式调节速率
+
+        // 初始化自然衰减
+        function startNaturalDecrease() {
+            naturalDecreaseInterval = setInterval(() => {
+                // 自然衰减：每秒减少0.5%
+                humidity = Math.max(0, humidity - 0.5);
+                
+                // 智能模式调节
+                if(isSmartModeActive) {
+                    if(humidity < targetHumidity) {
+                        // 低于60时升高
+                        humidity = Math.min(targetHumidity, humidity + adjustRate);
+                    } else if(humidity > targetHumidity) {
+                        // 高于60时降低
+                        humidity = Math.max(targetHumidity, humidity - adjustRate);
+                    }
+                }
+                
+                updateDisplay();
+            }, 1000);
+        }
+        startNaturalDecrease();
+
+        // 键盘事件监听
+        document.addEventListener('keydown', (e) => {
+            if(e.key === 'a' || e.key === 'A') timedHumidify();
+            if(e.key === 'b' || e.key === 'B') toggleSmartMode();
+        });
+
+        // A键功能：定时加湿
+        function timedHumidify() {
+            clearInterval(aTimer);
+            statusElement.textContent = "快速加湿中...";
+            
+            const startHumidity = humidity;
+            const target = Math.min(100, startHumidity + 8); // 提升8%
+            const duration = 2000;
+            const startTime = Date.now();
+
+            aTimer = setInterval(() => {
+                const progress = (Date.now() - startTime) / duration;
+                if(progress >= 1) {
+                    humidity = target;
+                    clearInterval(aTimer);
+                    statusElement.textContent = isSmartModeActive 
+                        ? "快速加湿完成 (智能模式运行中)" 
+                        : "快速加湿完成";
+                } else {
+                    humidity = startHumidity + (8 * progress);
+                }
+                updateDisplay();
+            }, 100);
+        }
+
+        // B键功能：切换智能模式
+        function toggleSmartMode() {
+            isSmartModeActive = !isSmartModeActive;
+            
+            if(isSmartModeActive) {
+                statusElement.textContent = "智能恒湿模式已启动 (目标:60%)";
+            } else {
+                statusElement.textContent = "智能模式已关闭";
+            }
+            updateDisplay();
+        }
+
+        // 更新显示
+        function updateDisplay() {
+            humidityElement.textContent = humidity.toFixed(1);
+            
+            // 根据湿度改变颜色
+            const hue = 200 - humidity * 2;
+            document.documentElement.style.setProperty('--humidity-color', `hsl(${hue}, 70%, 50%)`);
+            
+            // 智能模式时特殊显示
+            const controlPanel = document.getElementById('controlPanel');
+            if(isSmartModeActive) {
+                controlPanel.style.boxShadow = '0 0 15px #2196F3';
+                controlPanel.style.border = '2px solid #2196F3';
+            } else {
+                controlPanel.style.boxShadow = '0 0 10px rgba(0,0,0,0.2)';
+                controlPanel.style.border = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

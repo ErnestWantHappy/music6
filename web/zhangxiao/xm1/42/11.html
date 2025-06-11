@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>运动会统计表小专家</title>
+    <style>
+        body {
+            font-family: 'Arial Rounded MT Bold', 'Microsoft YaHei', sans-serif;
+            background-color: #f0f9ff;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        }
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            background-color: #ff6b6b;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+        h2 {
+            color: #ff6b6b;
+            border-bottom: 2px solid #ff6b6b;
+            padding-bottom: 5px;
+        }
+        .step {
+            background-color: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .step-number {
+            display: inline-block;
+            background-color: #4dabf7;
+            color: white;
+            width: 30px;
+            height: 30px;
+            text-align: center;
+            line-height: 30px;
+            border-radius: 50%;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        .data-input {
+            margin: 20px 0;
+        }
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 10px;
+            border: 2px solid #4dabf7;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        button {
+            background-color: #4dabf7;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background-color: #339af0;
+            transform: scale(1.05);
+        }
+        button.secondary {
+            background-color: #adb5bd;
+        }
+        button.secondary:hover {
+            background-color: #868e96;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background-color: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        th, td {
+            border: 2px solid #dee2e6;
+            padding: 12px;
+            text-align: center;
+        }
+        th {
+            background-color: #4dabf7;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .example {
+            background-color: #fff3bf;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .medal {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        .gold {
+            background-color: gold;
+        }
+        .silver {
+            background-color: silver;
+        }
+        .bronze {
+            background-color: #cd7f32;
+        }
+        .feedback {
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+        .correct {
+            background-color: #d3f9d8;
+            border-left: 5px solid #40c057;
+        }
+        .incorrect {
+            background-color: #ffebe9;
+            border-left: 5px solid #fa5252;
+        }
+        .fun-fact {
+            background-color: #e6fcf5;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #20c997;
+        }
+        .trophy {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏆 运动会统计表小专家 🏆</h1>
+            <p>让我们一起用统计表记录运动会的精彩瞬间！</p>
+        </header>
+        
+        <div class="step">
+            <div><span class="step-number">1</span> <strong>认识统计表</strong></div>
+            <p>统计表就像运动会的成绩公告板，它能帮我们把杂乱的数据整理得清清楚楚！</p>
+            
+            <table>
+                <caption>四年级运动会奖牌统计表</caption>
+                <tr>
+                    <th>班级</th>
+                    <th><span class="medal gold"></span>金牌</th>
+                    <th><span class="medal silver"></span>银牌</th>
+                    <th><span class="medal bronze"></span>铜牌</th>
+                    <th>总奖牌</th>
+                </tr>
+                <tr>
+                    <td>四(1)班</td>
+                    <td>5</td>
+                    <td>3</td>
+                    <td>2</td>
+                    <td>10</td>
+                </tr>
+                <tr>
+                    <td>四(2)班</td>
+                    <td>3</td>
+                    <td>4</td>
+                    <td>3</td>
+                    <td>10</td>
+                </tr>
+                <tr>
+                    <td>四(3)班</td>
+                    <td>2</td>
+                    <td>3</td>
+                    <td>5</td>
+                    <td>10</td>
+                </tr>
+            </table>
+            
+            <div class="fun-fact">
+                <p>📢 <strong>你知道吗？</strong> 统计表就像运动会的"成绩单"，它能让我们一眼看出哪个班级表现最棒！</p>
+            </div>
+        </div>
+        
+        <div class="step">
+            <div><span class="step-number">2</span> <strong>设计你的统计表</strong></div>
+            <p>现在轮到你来为运动会设计统计表啦！请按照下面的格式输入数据：</p>
+            
+            <div class="example">
+                <p><strong>示例格式：</strong></p>
+                <p>项目,四(1)班,四(2)班,四(3)班<br>
+                50米跑,12.5秒,13.2秒,12.8秒<br>
+                跳远,3.2米,2.9米,3.1米<br>
+                跳绳,120下,115下,130下</p>
+            </div>
+            
+            <div class="data-input">
+                <textarea id="sportsData" placeholder="在这里输入你的运动会数据..."></textarea>
+                <div>
+                    <button onclick="createTable()">生成统计表</button>
+                    <button class="secondary" onclick="loadExample()">加载示例数据</button>
+                </div>
+            </div>
+            
+            <div id="resultTable"></div>
+        </div>
+        
+        <div class="step">
+            <div><span class="step-number">3</span> <strong>小测验</strong></div>
+            <p>观察下面的运动会数据，设计一个合适的统计表：</p>
+            
+            <div class="example">
+                <p><strong>运动会接力赛成绩：</strong></p>
+                <ul>
+                    <li>四(1)班：1分25秒</li>
+                    <li>四(2)班：1分30秒</li>
+                    <li>四(3)班：1分28秒</li>
+                    <li>四(4)班：1分32秒</li>
+                </ul>
+            </div>
+            
+            <div class="data-input">
+                <textarea id="quizData" placeholder="在这里输入你设计的统计表数据..."></textarea>
+                <button onclick="checkQuiz()">检查答案</button>
+            </div>
+            
+            <div id="quizFeedback" class="feedback"></div>
+        </div>
+        
+        <div class="step">
+            <div><span class="step-number">4</span> <strong>创意挑战</strong></div>
+            <p>设计一个统计表，记录你们班同学在运动会中的个人表现！</p>
+            <p>可以包括：姓名、参加项目、最好成绩、名次等信息。</p>
+            
+            <div class="data-input">
+                <textarea id="creativeData" placeholder="在这里输入你的创意统计表数据..."></textarea>
+                <button onclick="showCreativeTable()">展示我的统计表</button>
+            </div>
+            
+            <div id="creativeTable"></div>
+        </div>
+    </div>
+
+    <script>
+        // 生成统计表
+        function createTable() {
+            const data = document.getElementById("sportsData").value.trim();
+            if (!data) {
+                alert("请输入一些数据！");
+                return;
+            }
+            
+            const rows = data.split('\n');
+            let tableHTML = '<table><caption>我的运动会统计表</caption>';
+            
+            for (let i = 0; i < rows.length; i++) {
+                const cells = rows[i].split(',');
+                tableHTML += '<tr>';
+                
+                for (let j = 0; j < cells.length; j++) {
+                    if (i === 0) {
+                        tableHTML += `<th>${cells[j].trim()}</th>`;
+                    } else {
+                        tableHTML += `<td>${cells[j].trim()}</td>`;
+                    }
+                }
+                
+                tableHTML += '</tr>';
+            }
+            
+            tableHTML += '</table>';
+            document.getElementById("resultTable").innerHTML = tableHTML;
+        }
+        
+        // 加载示例数据
+        function loadExample() {
+            const exampleData = `项目,四(1)班,四(2)班,四(3)班
+50米跑,12.5秒,13.2秒,12.8秒
+跳远,3.2米,2.9米,3.1米
+跳绳,120下,115下,130下`;
+            document.getElementById("sportsData").value = exampleData;
+        }
+        
+        // 检查测验答案
+        function checkQuiz() {
+            const answer = document.getElementById("quizData").value.trim();
+            const correctAnswer = "班级,接力赛成绩\n四(1)班,1分25秒\n四(2)班,1分30秒\n四(3)班,1分28秒\n四(4)班,1分32秒";
+            
+            const feedback = document.getElementById("quizFeedback");
+            feedback.style.display = "block";
+            
+            if (answer.includes("班级") && answer.includes("接力赛") && answer.includes("1分25秒")) {
+                feedback.className = "feedback correct";
+                feedback.innerHTML = "<span class='trophy'>🏅</span> 太棒了！你的统计表设计得很正确！";
+            } else {
+                feedback.className = "feedback incorrect";
+                feedback.innerHTML = "再想想看！正确的格式应该是：<br><br>班级,接力赛成绩<br>四(1)班,1分25秒<br>四(2)班,1分30秒<br>...";
+            }
+        }
+        
+        // 展示创意统计表
+        function showCreativeTable() {
+            const data = document.getElementById("creativeData").value.trim();
+            if (!data) {
+                alert("请先输入一些数据！");
+                return;
+            }
+            
+            const rows = data.split('\n');
+            let tableHTML = '<table><caption>我的班级运动会表现统计</caption>';
+            
+            for (let i = 0; i < rows.length; i++) {
+                const cells = rows[i].split(',');
+                tableHTML += '<tr>';
+                
+                for (let j = 0; j < cells.length; j++) {
+                    if (i === 0) {
+                        tableHTML += `<th>${cells[j].trim()}</th>`;
+                    } else {
+                        tableHTML += `<td>${cells[j].trim()}</td>`;
+                    }
+                }
+                
+                tableHTML += '</tr>';
+            }
+            
+            tableHTML += '</table>';
+            document.getElementById("creativeTable").innerHTML = tableHTML;
+        }
+    </script>
+</body>
+</html>

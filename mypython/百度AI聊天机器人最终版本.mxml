@@ -1,0 +1,221 @@
+<!--mPythonType:0-->
+<xml xmlns="https://developers.google.com/blockly/xml">
+  <variables>
+    <variable id="v61N96{vmg|A,w$*!p~I">result</variable>
+  </variables>
+  <block type="mpython3_button_event" id="+K^f9Hka`kWGl3O4t15n" x="-37" y="-162">
+    <field name="BUTTON">a</field>
+    <field name="ACTION">pressed</field>
+    <next>
+      <block type="mpython_display_fill" id="%]Z$5I@hPxZ[X~wGA8Xi">
+        <field name="display_fill">fill(0)</field>
+        <next>
+          <block type="mpython_record_init" id="gJaE{6`%`K_xpD~RV,.[">
+            <next>
+              <block type="mpython_record_wav" id="sL;{?4X66X*-7=6]K*jn">
+                <value name="file_name">
+                  <shadow type="text" id="|uQhhR?]f?;jAob}zv3m">
+                    <field name="TEXT">1.wav</field>
+                  </shadow>
+                </value>
+                <value name="record_time">
+                  <shadow type="math_number" id="R^nvU{xo;=U}Q#/eXW]p">
+                    <field name="NUM">2</field>
+                  </shadow>
+                </value>
+                <next>
+                  <block type="baidu_speech_iat" id="y,v8cP:T5fba^!D#K8e~">
+                    <field name="dev_pid">1537</field>
+                    <field name="rate">16000</field>
+                    <value name="API_Key">
+                      <shadow type="text" id="}E_(]k[d=AU,_t_P7Ez0">
+                        <field name="TEXT">aKy1B307KQ1d7q3zEx3EkAOv</field>
+                      </shadow>
+                    </value>
+                    <value name="Secret_Key">
+                      <shadow type="text" id="u**Qj.JchasD~`K.x9xX">
+                        <field name="TEXT">a1DlFPSnKpK5IwFarCRbPkgL2vACasH4</field>
+                      </shadow>
+                    </value>
+                    <value name="AudioFile">
+                      <shadow type="text" id="K4#LX:$s@}QjF.~Vr#h+">
+                        <field name="TEXT">1.wav</field>
+                      </shadow>
+                    </value>
+                    <next>
+                      <block type="mpython_display_DispChar_5lines" id="Xv7*e8b~n?[Dgb6_L7:f">
+                        <field name="TEXTMODE">1</field>
+                        <field name="AUTORETURN">False</field>
+                        <value name="DispChar_5lines">
+                          <shadow type="mpython_4_lines" id="Xy]bE/u--,[StO2#v.we">
+                            <field name="mpython_4_lines">1</field>
+                          </shadow>
+                        </value>
+                        <value name="message">
+                          <shadow type="text" id="g++%jYM4rjB,gvyolr{L">
+                            <field name="TEXT">深圳今天天气怎么样?</field>
+                          </shadow>
+                          <block type="baidu_speech_iat_result" id="eCw`1z|#tWS`Y^b:yDnH"></block>
+                        </value>
+                        <next>
+                          <block type="mpython_display_DispChar_5lines" id="Af$.Mi}(]i^6*TVq*5Z.">
+                            <field name="TEXTMODE">1</field>
+                            <field name="AUTORETURN">False</field>
+                            <value name="DispChar_5lines">
+                              <shadow type="mpython_4_lines" id="BgNl$i9).z%kJRW-3Q8k">
+                                <field name="mpython_4_lines">2</field>
+                              </shadow>
+                            </value>
+                            <value name="message">
+                              <shadow type="text" id="sXJIJIqcon(i%d%I[wa*">
+                                <field name="TEXT">ai思考中...</field>
+                              </shadow>
+                            </value>
+                            <next>
+                              <block type="mpython_display_Show" id="qVu#RfbNDj{{=y4ic^fk">
+                                <next>
+                                  <block type="variables_set" id="^,)1=_[`SZQu0)_*CqNz">
+                                    <field name="VAR" id="v61N96{vmg|A,w$*!p~I">result</field>
+                                    <value name="VALUE">
+                                      <block type="text" id="ot=xGslr1EQjI%+F#Vv@">
+                                        <field name="TEXT">无</field>
+                                      </block>
+                                    </value>
+                                    <next>
+                                      <block type="baidu_chatbot_chat" id="qOhH,B/}0Spu+m54F[^u">
+                                        <value name="client_id">
+                                          <shadow type="text" id=")!K?m?McLaS=CS/,JUbM">
+                                            <field name="TEXT">nTxDAVvODuzjGZ99lprriVpP</field>
+                                          </shadow>
+                                        </value>
+                                        <value name="client_secret">
+                                          <shadow type="text" id="Pv5Vg-f@L*NRyG.uM-11">
+                                            <field name="TEXT">qYIRNuu39VGHKwyE7Q8VawrNXxUWYkk6</field>
+                                          </shadow>
+                                        </value>
+                                        <value name="chatbot_id">
+                                          <shadow type="text" id="yYn2_]rvoyX)sDAC{KaT">
+                                            <field name="TEXT">S43780</field>
+                                          </shadow>
+                                        </value>
+                                        <value name="query">
+                                          <shadow type="text" id="^IHpDUYp=EcttIU)(cUJ">
+                                            <field name="TEXT">深圳今天天气怎么样?</field>
+                                          </shadow>
+                                          <block type="baidu_speech_iat_result" id="%x,Y__CJl[iD-zUmbgG?"></block>
+                                        </value>
+                                        <next>
+                                          <block type="mpython_sleep_ms" id="nL,T}AfQY34*}8mJRYjz">
+                                            <field name="ms_us">ms</field>
+                                            <value name="duration">
+                                              <shadow type="math_number" id="}t{uFl]$E{W/I3(B5lc{">
+                                                <field name="NUM">50</field>
+                                              </shadow>
+                                            </value>
+                                            <next>
+                                              <block type="variables_set" id="M0Ixpd;-NY2=fJRC7E^@">
+                                                <field name="VAR" id="v61N96{vmg|A,w$*!p~I">result</field>
+                                                <value name="VALUE">
+                                                  <block type="baidu_chatbot_chat_result" id="GrPZL@M3%;MgQJUwvB:U"></block>
+                                                </value>
+                                                <next>
+                                                  <block type="mpython_display_DispChar_5lines" id="RlUMy3QZUW/6mxz(L-d-">
+                                                    <field name="TEXTMODE">1</field>
+                                                    <field name="AUTORETURN">True</field>
+                                                    <value name="DispChar_5lines">
+                                                      <shadow type="mpython_4_lines" id="$1)nY)yN8|1w)pr~Q]@S">
+                                                        <field name="mpython_4_lines">2</field>
+                                                      </shadow>
+                                                    </value>
+                                                    <value name="message">
+                                                      <shadow type="text" id="I8GihZDX}g0$1=cuZ@A.">
+                                                        <field name="TEXT">Hello, world!</field>
+                                                      </shadow>
+                                                      <block type="variables_get" id="zS2EVp*N!7aJ~+!N[]Fp">
+                                                        <field name="VAR" id="v61N96{vmg|A,w$*!p~I">result</field>
+                                                      </block>
+                                                    </value>
+                                                    <next>
+                                                      <block type="mpython_display_Show" id="%*[peL79Kv`#3;(GftHx"></block>
+                                                    </next>
+                                                  </block>
+                                                </next>
+                                              </block>
+                                            </next>
+                                          </block>
+                                        </next>
+                                      </block>
+                                    </next>
+                                  </block>
+                                </next>
+                              </block>
+                            </next>
+                          </block>
+                        </next>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </next>
+  </block>
+  <block type="mpython_main" id="i$rVGomTgCiepoTK*#);" x="487" y="12">
+    <next>
+      <block type="mpython_display_DispChar_5lines" id="f*p7tKMjmj8Ac|JppL{U">
+        <field name="TEXTMODE">1</field>
+        <field name="AUTORETURN">False</field>
+        <value name="DispChar_5lines">
+          <shadow type="mpython_4_lines" id="-epf@H#56D4R/+#m.n!5">
+            <field name="mpython_4_lines">1</field>
+          </shadow>
+        </value>
+        <value name="message">
+          <shadow type="text" id="Zo$QbI,MmXP-$n:Sa0[N">
+            <field name="TEXT">连接无线中</field>
+          </shadow>
+        </value>
+        <next>
+          <block type="mpython_display_Show" id="%bOcSl.*rFOh:H`Q$[](">
+            <next>
+              <block type="mpython_init_wifi" id="j78x:t+HYw6ekfdf@gGL">
+                <value name="ssid">
+                  <shadow type="text" id="P{gKqJwK-7!xUak4Blbh">
+                    <field name="TEXT">xixi</field>
+                  </shadow>
+                </value>
+                <value name="password">
+                  <shadow type="text" id="~~9K$5XbWmX45.?7EA,u">
+                    <field name="TEXT">12345678</field>
+                  </shadow>
+                </value>
+                <next>
+                  <block type="mpython_display_DispChar_5lines" id="erHO:kt+%^l(L)KQttDN">
+                    <field name="TEXTMODE">1</field>
+                    <field name="AUTORETURN">False</field>
+                    <value name="DispChar_5lines">
+                      <shadow type="mpython_4_lines" id="e)8LIT9Lf~,v~N!fE,g,">
+                        <field name="mpython_4_lines">1</field>
+                      </shadow>
+                    </value>
+                    <value name="message">
+                      <shadow type="text" id="|pbP8;@q4shC5s*D!A#+">
+                        <field name="TEXT">成功，按下A与ai对话</field>
+                      </shadow>
+                    </value>
+                    <next>
+                      <block type="mpython_display_Show" id="R/!d]oh^TxBL0%7~Q|!p"></block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </next>
+  </block>
+</xml>

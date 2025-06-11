@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>机器学习—KNN算法</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #2c3e50; /* 页面背景色，您可以根据需要更改或使用图片 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .slide-container {
+            display: flex;
+            width: 90vw; /* 从 85% 修改为 90vw (视口宽度的90%) */
+            max-width: 1600px; /* 从 1100px 增加到 1600px */
+            height: 85vh; /* 从 75% 修改为 85vh (视口高度的85%) */
+            max-height: 900px; /* 从 650px 增加到 900px */
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            overflow: hidden;
+            /* background-color: #ffffff; */ /* 移除白色背景 */
+            background-image: url('./资源/beijing.jpg'); /* 将背景图设置到父容器 */
+            background-size: cover; /* 背景图覆盖整个容器 */
+            background-position: center; /* 背景图居中显示 */
+        }
+
+        .slide-visual-left {
+            flex: 1;
+            /* 移除这里的背景图设置，它将继承父容器的背景 */
+            /* background-image: url('beijing.jpg'); */
+            /* background-size: cover; */
+            /* background-position: center; */
+            border-top-left-radius: 15px; /* 保留圆角以匹配容器 */
+            border-bottom-left-radius: 15px; /* 保留圆角以匹配容器 */
+            /* 可以添加一个非常轻微的透明覆盖层，如果需要区分左右区域，但通常不需要 */
+            /* background-color: rgba(0,0,0,0.1); */
+        }
+
+        .slide-content-right {
+            flex: 1.2; /* 右侧内容区域稍宽 */
+            padding: 30px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center; /* 确保内容垂直居中 */
+            align-items: center;
+            text-align: center;
+            background-color: rgba(20, 40, 65, 0.85); /* 右侧内容面板的半透明背景，轻微调整透明度以确保背景图可见性 */
+            color: white;
+            border-top-right-radius: 15px; /* 保留圆角以匹配容器 */
+            border-bottom-right-radius: 15px; /* 保留圆角以匹配容器 */
+            overflow-y: auto; /* 如果内容过多则允许滚动 */
+        }
+
+        header h1 {
+            font-size: 2.3em;
+            margin-bottom: 15px;
+            color: #ffffff;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
+        }
+
+        .subtitle {
+            font-size: 1.05em;
+            margin-bottom: 25px;
+            color: #e0e0e0;
+            max-width: 95%;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.5;
+        }
+
+        .activity-navigation {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        .activity-button {
+            background-color: #007bff; /* 按钮蓝色背景 */
+            color: white;
+            padding: 12px 20px;
+            margin: 8px 0;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 1.0em;
+            font-weight: 500;
+            width: 85%; /* 按钮宽度 */
+            max-width: 380px; /* 按钮最大宽度 */
+            transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.15s ease;
+            border: none;
+            box-shadow: 0 3px 7px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .activity-button:hover {
+            background-color: #0056b3; /* 鼠标悬停时按钮颜色变深 */
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <div class="slide-visual-left">
+            <!-- 左侧背景图通过CSS设置 -->
+        </div>
+        <div class="slide-content-right">
+            <header>
+                <h1>机器学习—KNN算法</h1>
+            </header>
+            <nav class="activity-navigation">
+                <a href="资源/活动1_KNN算法探究.html" class="activity-button" target="_blank" rel="noopener noreferrer">活动1: KNN算法探究</a>
+                <a href="资源/活动2_KNN算法应用.html" target="_blank" class="activity-button">活动2: KNN算法应用</a>
+                <a href="资源/活动3_智能体评价.html" target="_blank" class="activity-button">活动3: 智能体评价</a>
+            </nav>
+        </div>
+    </div>
+</body>
+</html>

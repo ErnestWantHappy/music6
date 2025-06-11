@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能图像识别</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        secondary: '#36CFC9',
+                        neutral: {
+                            100: '#F5F7FA',
+                            200: '#E5E6EB',
+                            300: '#C9CDD4',
+                            400: '#86909C',
+                            500: '#4E5969',
+                            600: '#272E3B',
+                            700: '#1D2129',
+                        }
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 10px 30px -5px rgba(0, 0, 0, 0.1)',
+                        'card-hover': '0 20px 40px -5px rgba(0, 0, 0, 0.15)',
+                    }
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .bg-gradient-blue {
+                background: linear-gradient(135deg, #165DFF 0%, #36CFC9 100%);
+            }
+            .text-gradient {
+                background-clip: text;
+                -webkit-background-clip: text;
+                color: transparent;
+                background-image: linear-gradient(135deg, #165DFF 0%, #36CFC9 100%);
+            }
+            .transition-all-300 {
+                transition: all 0.3s ease;
+            }
+            .scale-hover {
+                transition: transform 0.3s ease;
+            }
+            .scale-hover:hover {
+                transform: scale(1.03);
+            }
+        }
+    </style>
+</head>
+<body class="font-inter bg-neutral-100 min-h-screen flex flex-col">
+    <!-- 导航栏 -->
+    <nav class="bg-white shadow-md fixed w-full z-10 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-xl font-bold text-gradient">智能图像识别</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="#" class="text-neutral-600 hover:text-primary transition-colors">首页</a>
+                    <a href="#" class="text-neutral-600 hover:text-primary transition-colors">文档</a>
+                    <a href="#" class="text-neutral-600 hover:text-primary transition-colors">关于</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要内容 -->
+    <main class="flex-grow pt-24 pb-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold text-neutral-700 mb-4">
+                    智能图像识别系统
+                </h1>
+                <p class="text-neutral-500 text-lg max-w-2xl mx-auto">
+                    通过先进的人工智能技术，瞬间识别图片中的内容，支持多种场景和物体分类
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                <!-- 上传区域 -->
+                <div class="bg-white rounded-xl shadow-card p-8 scale-hover">
+                    <h2 class="text-xl font-bold text-neutral-700 mb-6 flex items-center">
+                        <i class="fa fa-upload text-primary mr-2"></i>
+                        上传图片
+                    </h2>
+                    <div id="drop-area" class="border-2 border-dashed border-neutral-300 rounded-lg p-8 text-center cursor-pointer hover:border-primary transition-all-300">
+                        <i class="fa fa-image text-5xl text-neutral-400 mb-4"></i>
+                        <p class="text-neutral-500 mb-2">拖拽图片到此处，或</p>
+                        <button id="select-file-btn" class="bg-primary hover:bg-primary/90 text-white px-6 py-2 rounded-lg transition-all-300 shadow-md hover:shadow-lg">
+                            选择图片
+                        </button>
+                        <input type="file" id="file-input" accept="image/*" class="hidden">
+                        <p class="text-neutral-400 text-sm mt-4">支持 JPG、PNG、GIF 格式，最大 10MB</p>
+                    </div>
+                    
+                    <!-- 预览区域 -->
+                    <div id="preview-container" class="mt-6 hidden">
+                        <h3 class="font-medium text-neutral-600 mb-3">图片预览</h3>
+                        <div class="relative">
+                            <img id="image-preview" class="w-full h-auto rounded-lg border border-neutral-200" src="" alt="预览图片">
+                            <button id="remove-image" class="absolute -top-3 -right-3 bg-red-500 hover:bg-red-600 text-white rounded-full w-8 h-8 flex items-center justify-center shadow-lg transition-all-300">
+                                <i class="fa fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 上传按钮 -->
+                    <button id="upload-btn" class="w-full bg-primary hover:bg-primary/90 text-white font-medium py-3 px-4 rounded-lg mt-6 transition-all-300 shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        <i class="fa fa-paper-plane mr-2"></i>
+                        开始识别
+                    </button>
+                </div>
+
+                <!-- 结果展示区域 -->
+                <div class="bg-white rounded-xl shadow-card p-8 scale-hover">
+                    <h2 class="text-xl font-bold text-neutral-700 mb-6 flex items-center">
+                        <i class="fa fa-list-alt text-primary mr-2"></i>
+                        识别结果
+                    </h2>
+                    
+                    <!-- 加载状态 -->
+                    <div id="loading-container" class="hidden text-center py-12">
+                        <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent"></div>
+                        <p class="text-neutral-500 mt-4">正在分析图片，请稍候...</p>
+                    </div>
+                    
+                    <!-- 结果区域 -->
+                    <div id="results-container" class="hidden">
+                        <div class="mb-6">
+                            <h3 class="font-medium text-neutral-600 mb-2">识别对象</h3>
+                            <div id="results-list" class="space-y-3">
+                                <!-- 结果将在这里动态生成 -->
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h3 class="font-medium text-neutral-600 mb-2">识别详情</h3>
+                            <div id="results-detail" class="bg-neutral-50 p-4 rounded-lg border border-neutral-200 min-h-[120px]">
+                                <!-- 详细结果将在这里动态生成 -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 初始状态 -->
+                    <div id="initial-state" class="text-center py-12">
+                        <i class="fa fa-search text-5xl text-neutral-300 mb-4"></i>
+                        <p class="text-neutral-400">上传图片后，识别结果将显示在这里</p>
+                    </div>
+                    
+                    <!-- 错误状态 -->
+                    <div id="error-container" class="hidden text-center py-12">
+                        <i class="fa fa-exclamation-triangle text-5xl text-red-400 mb-4"></i>
+                        <p id="error-message" class="text-neutral-500">上传图片后，识别结果将显示在这里</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-neutral-700 text-white py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <span class="text-xl font-bold">智能图像识别</span>
+                    <p class="text-neutral-300 mt-1">© 2025 版权所有</p>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="#" class="text-neutral-300 hover:text-white transition-colors">
+                        <i class="fa fa-github text-xl"></i>
+                    </a>
+                    <a href="#" class="text-neutral-300 hover:text-white transition-colors">
+                        <i class="fa fa-twitter text-xl"></i>
+                    </a>
+                    <a href="#" class="text-neutral-300 hover:text-white transition-colors">
+                        <i class="fa fa-linkedin text-xl"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM元素
+            const dropArea = document.getElementById('drop-area');
+            const fileInput = document.getElementById('file-input');
+            const selectFileBtn = document.getElementById('select-file-btn');
+            const uploadBtn = document.getElementById('upload-btn');
+            const imagePreview = document.getElementById('image-preview');
+            const previewContainer = document.getElementById('preview-container');
+            const removeImage = document.getElementById('remove-image');
+            const loadingContainer = document.getElementById('loading-container');
+            const resultsContainer = document.getElementById('results-container');
+            const initialState = document.getElementById('initial-state');
+            const errorContainer = document.getElementById('error-container');
+            const errorMessage = document.getElementById('error-message');
+            const resultsList = document.getElementById('results-list');
+            const resultsDetail = document.getElementById('results-detail');
+            const navbar = document.getElementById('navbar');
+            
+            // 变量
+            let selectedFile = null;
+            
+            // 导航栏滚动效果
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 10) {
+                    navbar.classList.add('shadow-lg', 'bg-white/95', 'backdrop-blur-sm');
+                } else {
+                    navbar.classList.remove('shadow-lg', 'bg-white/95', 'backdrop-blur-sm');
+                }
+            });
+            
+            // 拖放事件处理
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, preventDefaults, false);
+            });
+            
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropArea.addEventListener(eventName, highlight, false);
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, unhighlight, false);
+            });
+            
+            function highlight() {
+                dropArea.classList.add('border-primary', 'bg-primary/5');
+            }
+            
+            function unhighlight() {
+                dropArea.classList.remove('border-primary', 'bg-primary/5');
+            }
+            
+            dropArea.addEventListener('drop', handleDrop, false);
+            
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                
+                if (files.length) {
+                    handleFiles(files[0]);
+                }
+            }
+            
+            // 文件选择按钮点击事件
+            selectFileBtn.addEventListener('click', () => {
+                fileInput.click();
+            });
+            
+            // 文件选择变化事件
+            fileInput.addEventListener('change', function() {
+                if (this.files.length) {
+                    handleFiles(this.files[0]);
+                }
+            });
+            
+            // 处理选中的文件
+            function handleFiles(file) {
+                if (!file.type.match('image.*')) {
+                    showError('请选择图片文件');
+                    return;
+                }
+                
+                // 检查文件大小
+                if (file.size > 10 * 1024 * 1024) { // 10MB
+                    showError('文件大小不能超过10MB');
+                    return;
+                }
+                
+                selectedFile = file;
+                showPreview(file);
+            }
+            
+            // 显示预览
+            function showPreview(file) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    previewContainer.classList.remove('hidden');
+                    uploadBtn.disabled = false;
+                    initialState.classList.add('hidden');
+                    resultsContainer.classList.add('hidden');
+                    errorContainer.classList.add('hidden');
+                }
+                
+                reader.readAsDataURL(file);
+            }
+            
+            // 移除图片
+            removeImage.addEventListener('click', function() {
+                selectedFile = null;
+                imagePreview.src = '';
+                previewContainer.classList.add('hidden');
+                uploadBtn.disabled = true;
+                initialState.classList.remove('hidden');
+                resultsContainer.classList.add('hidden');
+                errorContainer.classList.add('hidden');
+            });
+            
+            // 上传按钮点击事件
+            uploadBtn.addEventListener('click', uploadImage);
+            
+            // 上传图片
+            function uploadImage() {
+                if (!selectedFile) return;
+                
+                showLoading(true);
+                
+                const formData = new FormData();
+                formData.append('image', selectedFile);
+                
+                fetch('http://127.0.0.1:5000/recognize', { // <--- 修改这里
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP错误，状态码: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    showLoading(false);
+                    processResults(data);
+                })
+                .catch(error => {
+                    showLoading(false);
+                    showError(`识别失败: ${error.message}`);
+                    console.error('Error:', error);
+                });
+            }
+            
+            // 显示加载状态
+            function showLoading(show) {
+                if (show) {
+                    loadingContainer.classList.remove('hidden');
+                    resultsContainer.classList.add('hidden');
+                    initialState.classList.add('hidden');
+                    errorContainer.classList.add('hidden');
+                } else {
+                    loadingContainer.classList.add('hidden');
+                }
+            }
+            
+            // 显示错误
+            function showError(message) {
+                errorMessage.textContent = message;
+                errorContainer.classList.remove('hidden');
+                resultsContainer.classList.add('hidden');
+                initialState.classList.add('hidden');
+            }
+            
+            // 处理识别结果
+            function processResults(results) {
+                // 检查结果是否包含错误
+                if (results.error_code) {
+                    showError(`API错误: ${results.error_msg}`);
+                    return;
+                }
+                
+                // 清空结果容器
+                resultsList.innerHTML = '';
+                resultsDetail.innerHTML = '';
+                
+                // 检查是否有识别结果
+                if (!results.result || results.result.length === 0) {
+                    resultsDetail.textContent = '未识别到任何内容';
+                    resultsContainer.classList.remove('hidden');
+                    return;
+                }
+                
+                // 显示识别结果
+                results.result.forEach((item, index) => {
+                    const confidence = Math.round(item.score * 100);
+                    const itemElement = document.createElement('div');
+                    itemElement.className = 'bg-neutral-50 p-3 rounded-lg flex justify-between items-center';
+                    
+                    // 添加序号和类别
+                    const labelElement = document.createElement('div');
+                    labelElement.className = 'flex items-center';
+                    labelElement.innerHTML = `
+                        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary text-white text-xs mr-2">
+                            ${index + 1}
+                        </span>
+                        <span>${item.keyword}</span>
+                    `;
+                    
+                    // 添加置信度条
+                    const confidenceElement = document.createElement('div');
+                    confidenceElement.className = 'flex items-center w-1/3';
+                    confidenceElement.innerHTML = `
+                        <div class="w-full bg-neutral-200 rounded-full h-2.5 mr-2">
+                            <div class="bg-primary h-2.5 rounded-full" style="width: ${confidence}%"></div>
+                        </div>
+                        <span class="text-sm text-neutral-600">${confidence}%</span>
+                    `;
+                    
+                    itemElement.appendChild(labelElement);
+                    itemElement.appendChild(confidenceElement);
+                    resultsList.appendChild(itemElement);
+                });
+                
+                // 显示详细信息
+                resultsDetail.textContent = JSON.stringify(results, null, 2);
+                
+                // 显示结果区域
+                resultsContainer.classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>

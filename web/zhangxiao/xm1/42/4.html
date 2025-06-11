@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>运动会音频编码实验室</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f5f5f5;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .module {
+            background: white;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            border-left: 5px solid #e74c3c;
+        }
+        .file-upload {
+            border: 2px dashed #ddd;
+            padding: 30px;
+            text-align: center;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .file-upload:hover {
+            border-color: #3498db;
+        }
+        .file-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .control-group {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .comparison-box {
+            padding: 15px;
+            border-radius: 8px;
+            background: #f8f9fa;
+        }
+        canvas {
+            width: 100%;
+            height: 200px;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+        }
+        button:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+        .highlight {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        #start-audio-btn {
+            background: #2ecc71;
+            margin-bottom: 20px;
+        }
+        #start-audio-btn:hover {
+            background: #27ae60;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>运动会音频编码实验室</h1>
+            <p>探索运动场上的声音科学</p>
+        </header>
+
+        <section class="module">
+            <h2>音频编码实验</h2>
+            <p>上传音频文件，调整编码参数，观察文件大小和音质变化</p>
+            
+            <button id="start-audio-btn">点击激活音频功能</button>
+            
+            <div class="file-upload" id="upload-area">
+                <input type="file" id="audio-file" accept="audio/*" style="display: none;" disabled>
+                <p>点击或拖放音频文件到这里</p>
+                <div class="file-info" id="file-info">
+                    <span>文件: <span id="file-name">未选择</span></span>
+                    <span>大小: <span id="file-size">0 KB</span></span>
+                    <span>类型: <span id="file-type">未知</span></span>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="control-group">
+                    <label for="sample-rate">采样率 (Hz)</label>
+                    <input type="range" id="sample-rate" min="8000" max="48000" step="1000" value="44100" disabled>
+                    <div>当前值: <span id="sample-rate-value">44100</span> Hz</div>
+                </div>
+                
+                <div class="control-group">
+                    <label for="bit-depth">位深度</label>
+                    <select id="bit-depth" disabled>
+                        <option value="8">8-bit</option>
+                        <option value="16" selected>16-bit</option>
+                        <option value="24">24-bit</option>
+                        <option value="32">32-bit</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <label for="audio-format">编码格式</label>
+                    <select id="audio-format" disabled>
+                        <option value="wav">WAV (无损)</option>
+                        <option value="mp3">MP3 (有损)</option>
+                        <option value="ogg">OGG (有损)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="comparison">
+                <div class="comparison-box">
+                    <h3>原始参数</h3>
+                    <div>采样率: <span id="original-sample-rate" class="highlight">0 Hz</span></div>
+                    <div>位深度: <span id="original-bit-depth" class="highlight">16 bit</span></div>
+                    <div>时长: <span id="original-duration" class="highlight">0 秒</span></div>
+                    <div>文件大小: <span id="original-file-size" class="highlight">0 KB</span></div>
+                </div>
+                
+                <div class="comparison-box">
+                    <h3>编码后参数</h3>
+                    <div>采样率: <span id="encoded-sample-rate" class="highlight">44100 Hz</span></div>
+                    <div>位深度: <span id="encoded-bit-depth" class="highlight">16 bit</span></div>
+                    <div>时长: <span id="encoded-duration" class="highlight">0 秒</span></div>
+                    <div>文件大小: <span id="encoded-file-size" class="highlight">0 KB</span></div>
+                    <div>压缩率: <span id="compression-rate" class="highlight">0%</span></div>
+                    <div>音质损失: <span id="quality-loss" class="highlight">0%</span></div>
+                </div>
+            </div>
+
+            <div>
+                <h3>音频波形</h3>
+                <canvas id="waveform"></canvas>
+            </div>
+
+            <button id="process-btn" disabled>开始编码</button>
+            
+            <div id="result"></div>
+        </section>
+    </div>
+
+    <script>
+        // 全局变量
+        let audioContext;
+        let isAudioEnabled = false;
+
+        // 确保所有DOM元素都已加载
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取所有DOM元素
+            const elements = {
+                startAudioBtn: document.getElementById('start-audio-btn'),
+                uploadArea: document.getElementById('upload-area'),
+                audioFile: document.getElementById('audio-file'),
+                fileName: document.getElementById('file-name'),
+                fileSize: document.getElementById('file-size'),
+                fileType: document.getElementById('file-type'),
+                sampleRate: document.getElementById('sample-rate'),
+                sampleRateValue: document.getElementById('sample-rate-value'),
+                bitDepth: document.getElementById('bit-depth'),
+                audioFormat: document.getElementById('audio-format'),
+                originalSampleRate: document.getElementById('original-sample-rate'),
+                originalBitDepth: document.getElementById('original-bit-depth'),
+                originalDuration: document.getElementById('original-duration'),
+                originalFileSize: document.getElementById('original-file-size'),
+                encodedSampleRate: document.getElementById('encoded-sample-rate'),
+                encodedBitDepth: document.getElementById('encoded-bit-depth'),
+                encodedDuration: document.getElementById('encoded-duration'),
+                encodedFileSize: document.getElementById('encoded-file-size'),
+                compressionRate: document.getElementById('compression-rate'),
+                qualityLoss: document.getElementById('quality-loss'),
+                waveform: document.getElementById('waveform'),
+                processBtn: document.getElementById('process-btn'),
+                result: document.getElementById('result')
+            };
+
+            // 状态对象
+            const state = {
+                audioFile: null,
+                audioBuffer: null,
+                isProcessing: false
+            };
+
+            // 初始化事件监听
+            function initEventListeners() {
+                // 激活音频按钮
+                elements.startAudioBtn.addEventListener('click', function() {
+                    enableAudioFeatures();
+                });
+
+                // 文件上传
+                elements.uploadArea.addEventListener('click', function() {
+                    if (isAudioEnabled) elements.audioFile.click();
+                });
+
+                elements.uploadArea.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    if (isAudioEnabled) this.style.borderColor = '#3498db';
+                });
+
+                elements.uploadArea.addEventListener('dragleave', function() {
+                    this.style.borderColor = '#ddd';
+                });
+
+                elements.uploadArea.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    this.style.borderColor = '#ddd';
+                    if (isAudioEnabled && e.dataTransfer.files.length) {
+                        handleFileSelect(e.dataTransfer.files[0]);
+                    }
+                });
+
+                elements.audioFile.addEventListener('change', function() {
+                    if (this.files.length) {
+                        handleFileSelect(this.files[0]);
+                    }
+                });
+
+                // 参数调整
+                elements.sampleRate.addEventListener('input', updateSampleRateDisplay);
+                elements.bitDepth.addEventListener('change', updateBitDepthDisplay);
+                elements.audioFormat.addEventListener('change', updateAudioFormatDisplay);
+
+                // 处理按钮
+                elements.processBtn.addEventListener('click', processAudio);
+            }
+
+            // 激活音频功能
+            function enableAudioFeatures() {
+                // 创建音频上下文
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioContext = new AudioContext();
+                
+                // 恢复音频上下文（解决自动播放策略问题）
+                if (audioContext.state === 'suspended') {
+                    audioContext.resume().then(() => {
+                        console.log('AudioContext已激活');
+                        isAudioEnabled = true;
+                        enableUIComponents();
+                    });
+                } else {
+                    isAudioEnabled = true;
+                    enableUIComponents();
+                }
+                
+                // 隐藏激活按钮
+                elements.startAudioBtn.style.display = 'none';
+            }
+
+            // 启用UI组件
+            function enableUIComponents() {
+                elements.audioFile.disabled = false;
+                elements.sampleRate.disabled = false;
+                elements.bitDepth.disabled = false;
+                elements.audioFormat.disabled = false;
+                elements.processBtn.disabled = false;
+            }
+
+            // 处理文件选择
+            function handleFileSelect(file) {
+                state.audioFile = file;
+                
+                // 显示文件信息
+                elements.fileName.textContent = file.name;
+                elements.fileSize.textContent = formatFileSize(file.size);
+                elements.fileType.textContent = file.type || '未知';
+                elements.originalFileSize.textContent = formatFileSize(file.size);
+                
+                // 读取音频文件
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    audioContext.decodeAudioData(e.target.result)
+                        .then(function(buffer) {
+                            state.audioBuffer = buffer;
+                            
+                            // 显示原始参数
+                            elements.originalSampleRate.textContent = buffer.sampleRate + ' Hz';
+                            elements.originalDuration.textContent = buffer.duration.toFixed(2) + ' 秒';
+                            
+                            // 绘制波形
+                            drawWaveform(buffer.getChannelData(0));
+                            
+                            // 更新编码参数预览
+                            updateEncodedParamsPreview();
+                        })
+                        .catch(function(error) {
+                            elements.result.textContent = '解码错误: ' + error.message;
+                        });
+                };
+                reader.readAsArrayBuffer(file);
+            }
+
+            // 更新采样率显示
+            function updateSampleRateDisplay() {
+                const value = elements.sampleRate.value;
+                elements.sampleRateValue.textContent = value;
+                elements.encodedSampleRate.textContent = value + ' Hz';
+                updateEncodedParamsPreview();
+            }
+
+            // 更新位深度显示
+            function updateBitDepthDisplay() {
+                const value = elements.bitDepth.value;
+                elements.encodedBitDepth.textContent = value + ' bit';
+                updateEncodedParamsPreview();
+            }
+
+            // 更新音频格式显示
+            function updateAudioFormatDisplay() {
+                updateEncodedParamsPreview();
+            }
+
+            // 更新编码参数预览
+            function updateEncodedParamsPreview() {
+                if (!state.audioBuffer || !state.audioFile) return;
+                
+                const sampleRate = parseInt(elements.sampleRate.value);
+                const bitDepth = parseInt(elements.bitDepth.value);
+                const format = elements.audioFormat.value;
+                
+                // 计算编码后时长（考虑采样率变化）
+                const newDuration = state.audioBuffer.duration * (state.audioBuffer.sampleRate / sampleRate);
+                elements.encodedDuration.textContent = newDuration.toFixed(2) + ' 秒';
+                
+                // 计算编码后文件大小
+                const encodedSize = calculateEncodedSize(
+                    state.audioBuffer,
+                    sampleRate,
+                    bitDepth,
+                    format
+                );
+                elements.encodedFileSize.textContent = formatFileSize(encodedSize);
+                
+                // 计算压缩率
+                const compressionRate = Math.round((state.audioFile.size - encodedSize) / state.audioFile.size * 100);
+                elements.compressionRate.textContent = compressionRate + '%';
+                
+                // 计算音质损失（简化模型）
+                const qualityLoss = calculateQualityLoss(
+                    state.audioBuffer.sampleRate,
+                    sampleRate,
+                    bitDepth,
+                    format
+                );
+                elements.qualityLoss.textContent = qualityLoss + '%';
+            }
+
+            // 计算编码后文件大小
+            function calculateEncodedSize(buffer, sampleRate, bitDepth, format) {
+                const channels = buffer.numberOfChannels;
+                const duration = buffer.duration;
+                
+                if (format === 'wav') {
+                    // WAV文件大小 = 采样率 * 位深度/8 * 通道数 * 时长
+                    return sampleRate * (bitDepth / 8) * channels * duration;
+                } else if (format === 'mp3') {
+                    // MP3假设固定比特率128kbps
+                    return (128 * 1000 / 8) * duration * channels;
+                } else if (format === 'ogg') {
+                    // OGG假设固定比特率96kbps
+                    return (96 * 1000 / 8) * duration * channels;
+                }
+                
+                return 0;
+            }
+
+            // 计算音质损失（简化模型）
+            function calculateQualityLoss(originalRate, newRate, bitDepth, format) {
+                let loss = 0;
+                
+                // 采样率降低造成的损失
+                if (newRate < originalRate) {
+                    loss += (1 - newRate / originalRate) * 50;
+                }
+                
+                // 位深度降低造成的损失
+                const originalBitDepth = 16; // 假设原始为16-bit
+                if (bitDepth < originalBitDepth) {
+                    loss += (1 - bitDepth / originalBitDepth) * 30;
+                }
+                
+                // 有损格式造成的损失
+                if (format !== 'wav') {
+                    loss += 20;
+                }
+                
+                return Math.min(Math.round(loss), 100);
+            }
+
+       // 修改后的drawWaveform函数
+function drawWaveform(audioData) {
+    const canvas = document.getElementById('waveform');
+    const ctx = canvas.getContext('2d');
+    
+    // 设置Canvas的实际尺寸（解决模糊问题）
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+    
+    const width = canvas.width;
+    const height = canvas.height;
+    
+    // 清除画布
+    ctx.clearRect(0, 0, width, height);
+    
+    // 设置背景
+    ctx.fillStyle = '#f8f9fa';
+    ctx.fillRect(0, 0, width, height);
+    
+    // 绘制中线
+    ctx.strokeStyle = '#95a5a6';
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.moveTo(0, height / 2);
+    ctx.lineTo(width, height / 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    
+    // 绘制波形
+    ctx.strokeStyle = '#e74c3c';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    
+    const step = Math.ceil(audioData.length / width);
+    const amp = height / 2;
+    
+    for (let i = 0; i < width; i++) {
+        let min = 1.0;
+        let max = -1.0;
+        
+        for (let j = 0; j < step; j++) {
+            const index = (i * step) + j;
+            if (index < audioData.length) {
+                const datum = audioData[index];
+                if (datum < min) min = datum;
+                if (datum > max) max = datum;
+            }
+        }
+        
+        // 修正Y坐标计算
+        const yMin = (1 + min) * amp;
+        const yMax = (1 + max) * amp;
+        
+        ctx.moveTo(i, yMin);
+        ctx.lineTo(i, yMax);
+    }
+    
+    ctx.stroke();
+}
+
+            // 格式化文件大小
+            function formatFileSize(bytes) {
+                if (bytes < 1024) return bytes + ' B';
+                if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+                return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+            }
+
+            // 处理音频
+            function processAudio() {
+                if (!state.audioBuffer || state.isProcessing) return;
+                
+                state.isProcessing = true;
+                elements.processBtn.disabled = true;
+                elements.processBtn.textContent = '处理中...';
+                elements.result.textContent = '正在处理音频...';
+                
+                // 模拟处理延迟
+                setTimeout(function() {
+                    // 获取当前参数
+                    const sampleRate = parseInt(elements.sampleRate.value);
+                    const bitDepth = parseInt(elements.bitDepth.value);
+                    const format = elements.audioFormat.value;
+                    
+                    // 计算编码后参数
+                    const encodedSize = calculateEncodedSize(
+                        state.audioBuffer,
+                        sampleRate,
+                        bitDepth,
+                        format
+                    );
+                    
+                    const newDuration = state.audioBuffer.duration * 
+                        (state.audioBuffer.sampleRate / sampleRate);
+                    
+                    const qualityLoss = calculateQualityLoss(
+                        state.audioBuffer.sampleRate,
+                        sampleRate,
+                        bitDepth,
+                        format
+                    );
+                    
+                    // 更新结果显示
+                    elements.result.innerHTML = `
+                        <h3>处理结果</h3>
+                        <p>原始文件: ${state.audioFile.name} (${formatFileSize(state.audioFile.size)})</p>
+                        <p>编码后大小: <span class="highlight">${formatFileSize(encodedSize)}</span></p>
+                        <p>压缩率: <span class="highlight">${Math.round((state.audioFile.size - encodedSize) / state.audioFile.size * 100)}%</span></p>
+                        <p>音质损失估计: <span class="highlight">${qualityLoss}%</span></p>
+                    `;
+                    
+                    // 重绘波形（模拟重采样效果）
+                    const resampledData = simulateResample(
+                        state.audioBuffer.getChannelData(0),
+                        state.audioBuffer.sampleRate,
+                        sampleRate
+                    );
+                    drawWaveform(resampledData);
+                    
+                    state.isProcessing = false;
+                    elements.processBtn.disabled = false;
+                    elements.processBtn.textContent = '开始编码';
+                }, 2000);
+            }
+
+            // 模拟重采样（简化版）
+            function simulateResample(data, originalRate, newRate) {
+                const ratio = originalRate / newRate;
+                const newLength = Math.floor(data.length / ratio);
+                const result = new Float32Array(newLength);
+                
+                for (let i = 0; i < newLength; i++) {
+                    const srcIndex = Math.floor(i * ratio);
+                    result[i] = data[srcIndex];
+                }
+                
+                return result;
+            }
+
+            // 初始化
+            initEventListeners();
+            updateSampleRateDisplay();
+        });
+    </script>
+</body>
+</html>
